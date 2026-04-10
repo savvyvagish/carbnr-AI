@@ -1,0 +1,4746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carbnr — Sustainable Website Auditor</title>
+  <meta name="description" content="Measure any website's carbon footprint and get friendly, actionable insights to build a greener web." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================
+       CSS VARIABLES — ECO-FRIENDLY PALETTE
+       ======================================== */
+    :root {
+      --bg: #F7F9F7;
+      --bg-alt: #EEF4EE;
+      --primary: #2E7D32;
+      --primary-hover: #256B28;
+      --accent: #66BB6A;
+      --accent-soft: #A5D6A7;
+      --dark: #1B5E20;
+      --text: #1A1A1A;
+      --text-secondary: #4B5563;
+      --subtle: #6B7280;
+      --muted: #9CA3AF;
+      --card: #FFFFFF;
+      --card-hover: #FDFEFD;
+      --border: #E5E7EB;
+      --border-focus: rgba(46, 125, 50, 0.35);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+      --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+      --shadow-green: 0 4px 16px rgba(46, 125, 50, 0.08);
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 20px;
+      --radius-full: 9999px;
+      --transition: cubic-bezier(0.4, 0.0, 0.2, 1);
+      --grade-a: #2E7D32;
+      --grade-b: #558B2F;
+      --grade-c: #F9A825;
+      --grade-d: #EF6C00;
+      --grade-f: #C62828;
+      --score-color: var(--primary);
+      --score-soft: rgba(46, 125, 50, 0.08);
+    }
+
+    /* ========================================
+       RESET & BASE
+       ======================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+      letter-spacing: -0.01em;
+    }
+
+    /* ========================================
+       SOFT ECO BACKGROUND
+       ======================================== */
+    .eco-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .eco-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.2;
+      animation: blobFloat 25s ease-in-out infinite alternate;
+    }
+
+    .eco-blob--1 {
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #A5D6A7 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .eco-blob--2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #C8E6C9 0%, transparent 70%);
+      bottom: -80px;
+      left: -80px;
+      animation-delay: -7s;
+    }
+
+    .eco-blob--3 {
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, #DCEDC8 0%, transparent 70%);
+      top: 40%;
+      left: 50%;
+      animation-delay: -14s;
+    }
+
+    @keyframes blobFloat {
+      0%   { transform: translate(0, 0) scale(1); }
+      33%  { transform: translate(30px, -20px) scale(1.05); }
+      66%  { transform: translate(-20px, 15px) scale(0.95); }
+      100% { transform: translate(10px, -10px) scale(1.02); }
+    }
+
+    /* ========================================
+       TOP NAV BAR
+       ======================================== */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(247, 249, 247, 0.88);
+      backdrop-filter: blur(20px) saturate(1.4);
+      -webkit-backdrop-filter: blur(20px) saturate(1.4);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.3px;
+      cursor: pointer;
+    }
+
+    .nav-brand svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--subtle);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ========================================
+       APP SCREEN SYSTEM
+       ======================================== */
+    .app-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s var(--transition), visibility 0s linear 0.45s;
+      will-change: opacity;
+    }
+
+    .app-screen.active {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s var(--transition), visibility 0s linear 0s;
+    }
+
+    /* ========================================
+       SCREEN 1 — LANDING
+       ======================================== */
+    .screen-landing {
+      z-index: 2;
+      padding: 0 24px;
+      padding-top: 80px;
+      overflow-y: auto;
+    }
+
+    .landing-inner {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .landing-hero {
+      text-align: center;
+      margin-bottom: 48px;
+      animation: fadeSlideIn 0.7s var(--transition) both;
+    }
+
+    .landing-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--bg-alt);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .landing-hero h1 {
+      font-size: clamp(36px, 6vw, 56px);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -1.5px;
+    }
+
+    .landing-hero h1 span {
+      color: var(--primary);
+    }
+
+    .landing-hero p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* INPUT SECTION */
+    .landing-input-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+      max-width: 560px;
+      animation: fadeSlideIn 0.7s var(--transition) 0.15s both;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .url-input-wrapper {
+      position: relative;
+    }
+
+    .url-input-wrapper .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+
+    .url-input-wrapper input {
+      width: 100%;
+      padding: 14px 18px 14px 46px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: all 0.3s var(--transition);
+    }
+
+    .url-input-wrapper input::placeholder {
+      color: var(--muted);
+    }
+
+    .url-input-wrapper input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.08);
+      background: var(--card);
+    }
+
+    .url-input-wrapper input:focus ~ .input-icon {
+      color: var(--primary);
+    }
+
+    #audit-btn {
+      width: 100%;
+      padding: 15px 28px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.3s var(--transition);
+    }
+
+    #audit-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-green);
+    }
+
+    #audit-btn:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    #audit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .input-error {
+      font-size: 13px;
+      color: var(--grade-f);
+      min-height: 18px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .input-error.visible {
+      opacity: 1;
+    }
+
+    /* LANDING STATS */
+    .landing-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      max-width: 560px;
+      margin-top: 28px;
+      animation: fadeSlideIn 0.7s var(--transition) 0.3s both;
+    }
+
+    @media (max-width: 500px) {
+      .landing-stats { grid-template-columns: 1fr; }
+    }
+
+    .landing-stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-icon-wrap {
+      width: 40px;
+      height: 40px;
+      background: var(--bg-alt);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-label { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--subtle); letter-spacing: 0.3px; }
+    .stat-value { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .stat-desc { font-size: 11px; color: var(--muted); }
+
+    .landing-footer {
+      margin-top: 48px;
+      padding-bottom: 32px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      animation: fadeSlideIn 0.6s var(--transition) 0.45s both;
+    }
+
+    .landing-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .landing-footer a:hover { text-decoration:underline; }
+
+    /* ========================================
+       SCREEN 2 — LOADING
+       ======================================== */
+    .screen-loading {
+      z-index: 10;
+      background: linear-gradient(170deg, #f0f7f0 0%, #f7faf7 40%, #faf9f6 100%);
+    }
+
+    /* Tree scene wrapper */
+    .cinema-scene {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cinema-stage {
+      position: relative;
+      width: min(52vw, 340px);
+      height: min(60vh, 420px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* === SVG TREE === */
+    #cinema-tree {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.06));
+    }
+
+    .ct-ground-shadow {
+      fill: rgba(36, 52, 34, 0.08);
+      transform-origin: center;
+      opacity: 0;
+      animation: fadeInShadow 0.7s ease 0.2s forwards;
+    }
+
+    @keyframes fadeInShadow {
+      to { opacity: 1; }
+    }
+
+    .ct-seed {
+      fill: #6a4f3f;
+      opacity: 0;
+      transform-origin: 250px 482px;
+    }
+
+    .screen-loading.active .ct-seed {
+      animation: seedAppear 0.55s ease 0.1s forwards;
+    }
+
+    @keyframes seedAppear {
+      0% { opacity: 0; transform: scale(0.4); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .ct-sprout {
+      stroke: #7ca45d;
+      stroke-width: 4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      opacity: 0;
+    }
+
+    .screen-loading.active .ct-sprout {
+      animation: sproutRise 0.6s cubic-bezier(0.34, 1.2, 0.64, 1) 0.35s forwards;
+    }
+
+    @keyframes sproutRise {
+      0% { opacity: 0; stroke-dashoffset: 48; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+
+    .ct-trunk {
+      stroke: #6c4d39;
+      stroke-width: 18;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      opacity: 0;
+    }
+
+    .screen-loading.active .ct-trunk {
+      animation: trunkGrow 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+    }
+
+    @keyframes trunkGrow {
+      0%   { opacity: 0.15; stroke-dashoffset: 420; }
+      20%  { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+
+    .ct-branch {
+      stroke: #7a5a47;
+      fill: none;
+      stroke-linecap: round;
+      stroke-width: 7;
+      stroke-dasharray: 180;
+      stroke-dashoffset: 180;
+      opacity: 0;
+    }
+
+    .screen-loading.active .ct-branch {
+      animation: branchDraw 0.9s cubic-bezier(0.28, 0.84, 0.42, 1) forwards;
+    }
+
+    .screen-loading.active .ct-branch-1 { animation-delay: 1.45s; }
+    .screen-loading.active .ct-branch-2 { animation-delay: 1.58s; }
+    .screen-loading.active .ct-branch-3 { animation-delay: 1.72s; }
+    .screen-loading.active .ct-branch-4 { animation-delay: 1.84s; }
+    .screen-loading.active .ct-branch-5 { animation-delay: 1.98s; }
+    .screen-loading.active .ct-branch-6 { animation-delay: 2.1s; }
+    .screen-loading.active .ct-branch-7 { animation-delay: 2.18s; }
+    .screen-loading.active .ct-branch-8 { animation-delay: 2.28s; }
+
+    @keyframes branchDraw {
+      0% { opacity: 0; stroke-dashoffset: 180; }
+      18% { opacity: 1; }
+      100% { opacity: 1; stroke-dashoffset: 0; }
+    }
+
+    .ct-canopy {
+      transform-origin: 250px 270px;
+    }
+
+    /* Leaves */
+    .ct-leaf {
+      fill: #8fb279;
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    .screen-loading.active .ct-leaf {
+      animation: leafBloom 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .screen-loading.active .cl-1  { animation-delay: 2.28s; }
+    .screen-loading.active .cl-2  { animation-delay: 2.36s; }
+    .screen-loading.active .cl-3  { animation-delay: 2.44s; }
+    .screen-loading.active .cl-4  { animation-delay: 2.52s; }
+    .screen-loading.active .cl-5  { animation-delay: 2.6s; }
+    .screen-loading.active .cl-6  { animation-delay: 2.68s; }
+    .screen-loading.active .cl-7  { animation-delay: 2.76s; }
+    .screen-loading.active .cl-8  { animation-delay: 2.84s; }
+    .screen-loading.active .cl-9  { animation-delay: 2.92s; }
+    .screen-loading.active .cl-10 { animation-delay: 3s; }
+    .screen-loading.active .cl-11 { animation-delay: 3.08s; }
+    .screen-loading.active .cl-12 { animation-delay: 3.16s; }
+    .screen-loading.active .cl-13 { animation-delay: 3.24s; }
+    .screen-loading.active .cl-14 { animation-delay: 3.32s; }
+    .screen-loading.active .cl-15 { animation-delay: 3.4s; }
+    .screen-loading.active .cl-16 { animation-delay: 3.48s; }
+    .screen-loading.active .cl-17 { animation-delay: 3.56s; }
+    .screen-loading.active .cl-18 { animation-delay: 3.64s; }
+
+    @keyframes leafBloom {
+      0%   { opacity: 0; transform: scale(0.12) rotate(var(--lr, 0deg)); }
+      70%  { opacity: 1; transform: scale(1.08) rotate(var(--lr, 0deg)); }
+      100% { opacity: 1; transform: scale(1) rotate(var(--lr, 0deg)); }
+    }
+
+    /* ---- Orbiting Leaf Particles (loading phase) ---- */
+    .orbit-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 280px;
+      height: 280px;
+      margin-left: -140px;
+      margin-top: -168px;
+      border-radius: 50%;
+      animation: orbitSpin 6s linear infinite;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .screen-loading.active .orbit-ring {
+      opacity: 1;
+      transition-delay: 3.6s;
+    }
+
+    /* Hide orbit once a tree state is applied */
+    .screen-loading.tree-healthy .orbit-ring,
+    .screen-loading.tree-medium .orbit-ring,
+    .screen-loading.tree-dead .orbit-ring {
+      opacity: 0;
+      transition-delay: 0s;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbit-leaf {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50% 50% 50% 2px;
+      background: #8fb279;
+      opacity: 0.5;
+    }
+
+    .orbit-leaf:nth-child(1) { top: 0; left: 50%; transform: translateX(-50%); opacity: 0.55; }
+    .orbit-leaf:nth-child(2) { top: 50%; right: 0; transform: translateY(-50%); background: #a5c490; width: 8px; height: 8px; opacity: 0.4; }
+    .orbit-leaf:nth-child(3) { bottom: 0; left: 50%; transform: translateX(-50%); opacity: 0.45; width: 9px; height: 9px; }
+    .orbit-leaf:nth-child(4) { top: 50%; left: 0; transform: translateY(-50%); background: #7da86a; width: 7px; height: 7px; opacity: 0.35; }
+    .orbit-leaf:nth-child(5) { top: 14%; right: 14%; background: #a5c490; width: 6px; height: 6px; opacity: 0.3; }
+    .orbit-leaf:nth-child(6) { bottom: 14%; left: 14%; background: #7da86a; width: 8px; height: 8px; opacity: 0.4; }
+
+    /* ============================================
+       TREE STATES — Score-based visual feedback
+       ============================================ */
+
+    /* --- HEALTHY (score >= 70) --- */
+    .screen-loading.tree-healthy .ct-leaf {
+      fill: #4caf50;
+      filter: drop-shadow(0 0 6px rgba(76, 175, 80, 0.25));
+      transition: fill 1s ease, filter 1s ease;
+    }
+
+    .screen-loading.tree-healthy .ct-canopy {
+      animation: healthySway 4s ease-in-out infinite alternate;
+    }
+
+    .screen-loading.tree-healthy #cinema-tree {
+      filter: drop-shadow(0 8px 24px rgba(76, 175, 80, 0.12));
+      transition: filter 1s ease;
+    }
+
+    @keyframes healthySway {
+      0%   { transform: rotate(-0.8deg); }
+      50%  { transform: rotate(0.4deg) translateY(-1px); }
+      100% { transform: rotate(0.8deg); }
+    }
+
+    /* --- MEDIUM (score 40-69) --- */
+    .screen-loading.tree-medium .ct-leaf {
+      fill: #a0a060;
+      transition: fill 1s ease, opacity 1s ease;
+    }
+
+    /* Fade out ~1/3 of leaves to look sparse */
+    .screen-loading.tree-medium .cl-3,
+    .screen-loading.tree-medium .cl-7,
+    .screen-loading.tree-medium .cl-11,
+    .screen-loading.tree-medium .cl-15,
+    .screen-loading.tree-medium .cl-17 {
+      opacity: 0.2 !important;
+      transition: opacity 1.2s ease;
+    }
+
+    .screen-loading.tree-medium .ct-trunk {
+      stroke: #7a6450;
+      transition: stroke 1s ease;
+    }
+
+    .screen-loading.tree-medium #cinema-tree {
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.06)) saturate(0.75);
+      transition: filter 1s ease;
+    }
+
+    /* --- DEAD (score < 40) --- */
+    .screen-loading.tree-dead .ct-leaf {
+      fill: #8d7b6a;
+      transition: fill 0.8s ease;
+    }
+
+    .screen-loading.tree-dead .ct-trunk {
+      stroke: #6b5a4e;
+      transition: stroke 1s ease;
+    }
+
+    .screen-loading.tree-dead .ct-branch {
+      stroke: #7a6b60;
+      transition: stroke 1s ease;
+    }
+
+    .screen-loading.tree-dead #cinema-tree {
+      filter: drop-shadow(0 8px 20px rgba(0,0,0,0.04)) saturate(0.35) brightness(0.9);
+      transition: filter 1.2s ease;
+    }
+
+    /* Leaf fall animation — triggered after state is set */
+    .screen-loading.tree-dead .ct-leaf {
+      animation: fall 1.5s ease-in forwards !important;
+    }
+
+    /* Staggered delays for realism */
+    .screen-loading.tree-dead .cl-1  { animation-delay: 0.1s !important; }
+    .screen-loading.tree-dead .cl-4  { animation-delay: 0.2s !important; }
+    .screen-loading.tree-dead .cl-7  { animation-delay: 0.15s !important; }
+    .screen-loading.tree-dead .cl-10 { animation-delay: 0.3s !important; }
+    .screen-loading.tree-dead .cl-13 { animation-delay: 0.1s !important; }
+    .screen-loading.tree-dead .cl-16 { animation-delay: 0.25s !important; }
+
+    .screen-loading.tree-dead .cl-2  { animation-delay: 0.35s !important; }
+    .screen-loading.tree-dead .cl-5  { animation-delay: 0.45s !important; }
+    .screen-loading.tree-dead .cl-8  { animation-delay: 0.4s !important; }
+    .screen-loading.tree-dead .cl-11 { animation-delay: 0.5s !important; }
+    .screen-loading.tree-dead .cl-14 { animation-delay: 0.35s !important; }
+    .screen-loading.tree-dead .cl-17 { animation-delay: 0.45s !important; }
+
+    .screen-loading.tree-dead .cl-3  { animation-delay: 0.6s !important; }
+    .screen-loading.tree-dead .cl-6  { animation-delay: 0.7s !important; }
+    .screen-loading.tree-dead .cl-9  { animation-delay: 0.55s !important; }
+    .screen-loading.tree-dead .cl-12 { animation-delay: 0.65s !important; }
+    .screen-loading.tree-dead .cl-15 { animation-delay: 0.75s !important; }
+    .screen-loading.tree-dead .cl-18 { animation-delay: 0.6s !important; }
+
+    @keyframes fall {
+      to {
+        transform: translateY(150px) rotate(45deg);
+        opacity: 0;
+      }
+    }
+
+    /* Loading text */
+    .cinema-text {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      margin-top: 12px;
+      padding: 0;
+      max-width: min(92vw, 460px);
+    }
+
+    .cinema-text .loading-msg {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+      transition: color 0.8s ease;
+    }
+
+    .cinema-text .loading-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--subtle);
+      margin-top: 4px;
+      line-height: 1.5;
+      transition: color 0.8s ease;
+    }
+
+    /* Text color adjustments per state */
+    .screen-loading.tree-healthy .loading-msg { color: #1b5e20; }
+    .screen-loading.tree-dead .loading-msg { color: #5d4037; }
+
+    .loading-dots-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Hide dots when state is revealed */
+    .screen-loading.tree-healthy .loading-dots-row,
+    .screen-loading.tree-medium .loading-dots-row,
+    .screen-loading.tree-dead .loading-dots-row {
+      opacity: 0;
+    }
+
+    .loading-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: dotPulse 1.4s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.15s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.3s; }
+    .loading-dot:nth-child(4) { animation-delay: 0.45s; }
+    .loading-dot:nth-child(5) { animation-delay: 0.6s; }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(0.7); opacity: 0.3; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .loading-phase {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 10px;
+      letter-spacing: 0.3px;
+      min-height: 16px;
+      animation: phaseFade 0.5s ease both;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Hide phase text when state is revealed */
+    .screen-loading.tree-healthy .loading-phase,
+    .screen-loading.tree-medium .loading-phase,
+    .screen-loading.tree-dead .loading-phase {
+      opacity: 0;
+    }
+
+    @keyframes phaseFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* -------- CARBON RATING HERO -------- */
+    .carbon-hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px 32px 24px;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+      color: var(--text);
+      box-shadow: var(--shadow-md);
+    }
+    .carbon-hero::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46, 125, 50, 0.06), transparent 70%);
+      pointer-events: none;
+    }
+    .carbon-hero-url {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 14px;
+      letter-spacing: 0.2px;
+    }
+    .carbon-hero-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+    .carbon-hero-badge {
+      width: 68px;
+      height: 68px;
+      min-width: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    }
+    .carbon-hero-info {
+      flex: 1;
+    }
+    .carbon-hero-headline {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+      color: var(--dark);
+    }
+    .carbon-hero-percentile {
+      font-size: 13px;
+      color: var(--subtle);
+      margin-bottom: 16px;
+    }
+    .carbon-hero-percentile strong {
+      background: var(--primary);
+      padding: 2px 8px;
+      border-radius: 4px;
+      color: white;
+      font-weight: 800;
+    }
+
+    /* Rating Scale */
+    .rating-scale {
+      position: relative;
+      margin-bottom: 20px;
+      padding-top: 60px;
+    }
+    .rating-scale-bar {
+      height: 30px;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #00c853 0%, #4caf50 14%, #8bc34a 26%, #cddc39 38%, #ffeb3b 50%, #ff9800 64%, #f44336 78%, #b71c1c 100%);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: visible;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .rating-scale-labels {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+    }
+    .scale-label {
+      flex: 1;
+      font-size: 10px;
+      font-weight: 800;
+      color: rgba(255,255,255,0.9);
+      text-align: center;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      letter-spacing: 0.5px;
+    }
+    .rating-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      border: 3px solid var(--dark);
+      z-index: 2;
+      transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rating-marker.visible {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .rating-marker-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+    }
+
+    /* Global Average — prominent pill above the bar */
+    .global-avg-marker {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .global-avg-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(46,125,50,0.1);
+      border: 1px solid rgba(46,125,50,0.25);
+      padding: 2px 10px;
+      border-radius: 10px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .global-avg-pill svg {
+      width: 10px; height: 10px;
+      stroke: var(--primary);
+      fill: none;
+      stroke-width: 2.5;
+    }
+    .global-avg-line {
+      width: 2px;
+      height: 30px;
+      background: var(--primary);
+      opacity: 0.3;
+      border-radius: 1px;
+    }
+    .global-avg-arrow {
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid var(--primary);
+      opacity: 0.5;
+    }
+
+    .carbon-hero-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .carbon-hero-date {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .copy-url-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      background: var(--primary);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .copy-url-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-green);
+    }
+    .copy-url-btn.copied {
+      background: var(--accent-soft);
+      color: var(--dark);
+    }
+
+    @media (max-width: 600px) {
+      .carbon-hero-main { flex-direction: column; align-items: center; text-align: center; }
+      .carbon-hero-headline { font-size: 17px; }
+      .carbon-hero { padding: 22px 20px 18px; }
+    }
+
+    /* ========================================
+       SCREEN 3 — RESULTS DASHBOARD
+       ======================================== */
+    .screen-dashboard {
+      z-index: 3;
+      padding: 80px 24px 32px;
+      overflow-y: auto;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .dashboard-inner {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Top bar for "New Audit" */
+    .dash-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: fadeSlideIn 0.5s var(--transition) both;
+    }
+
+    .dash-url-label {
+      font-size: 13px;
+      color: var(--subtle);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: fadeSlideIn 0.5s var(--transition) 0.1s both;
+    }
+    .dash-url-label span {
+      color: var(--text);
+      font-weight: 600;
+      max-width: 360px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: bottom;
+    }
+
+    .topbar-modes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--subtle);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .mode-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .mode-btn.active-preview {
+      background: linear-gradient(135deg, #1565c0, #1976d2);
+      border-color: #1565c0;
+      color: white;
+      box-shadow: 0 4px 12px rgba(21,101,192,0.3);
+    }
+    .mode-btn.active-offset {
+      background: linear-gradient(135deg, #2e7d32, #388e3c);
+      border-color: #2e7d32;
+      color: white;
+      box-shadow: 0 4px 12px rgba(46,125,50,0.3);
+    }
+
+    /* ---- Preview Mode Banner ---- */
+    .preview-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg,rgba(21,101,192,0.08),rgba(21,101,192,0.04));
+      border: 1px solid rgba(21,101,192,0.2);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      animation: fadeSlideIn 0.4s ease both;
+    }
+    .preview-banner.visible { display: flex; }
+    .preview-banner-icon { font-size: 18px; }
+    .preview-banner-text { flex: 1; font-size: 12px; font-weight: 600; color: #1565c0; }
+    .preview-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 10px;
+      background: #1565c0;
+      color: white;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+
+    /* ---- Carbon Offset Panel ---- */
+    .offset-panel {
+      display: none;
+      margin-top: 20px;
+      background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+      border: 1px solid rgba(46,125,50,0.2);
+      border-radius: 20px;
+      padding: 24px;
+      animation: stageIn 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+    .offset-panel.visible { display: block; }
+    .offset-panel-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .offset-panel-sub {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-bottom: 20px;
+    }
+    .offset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media(max-width:600px){.offset-grid{grid-template-columns:1fr;}}
+    .offset-stat {
+      background: white;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(46,125,50,0.1);
+    }
+    .offset-stat-icon { font-size: 24px; margin-bottom: 6px; }
+    .offset-stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--dark);
+      display: block;
+      line-height: 1;
+    }
+    .offset-stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+      display: block;
+    }
+    .offset-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 16px;
+      text-align: center;
+      font-style: italic;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--subtle);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.3s ease;
+    }
+
+    .back-btn:hover {
+      color: var(--primary);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.1fr);
+      grid-template-areas: 
+        "score co2"
+        "metrics metrics"
+        "graphs graphs";
+      gap: 14px;
+    }
+
+    /* -------- STAGED ENTRY ANIMATIONS -------- */
+    .stage-entry {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    .stage-entry.stage-visible {
+      animation: stageIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes stageIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas: 
+          "score"
+          "co2"
+          "metrics"
+          "graphs";
+      }
+    }
+
+    /* -------- SCORE CARD -------- */
+    .score-card {
+      grid-area: score;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top, var(--score-soft), transparent 58%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .score-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .score-ring-wrapper {
+      position: relative;
+      width: 148px;
+      height: 148px;
+      margin-bottom: 12px;
+      z-index: 1;
+    }
+
+    .score-ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring-bg {
+      fill: none;
+      stroke: #F1F8E9;
+      stroke-width: 12;
+    }
+
+    .score-ring-fill {
+      fill: none;
+      stroke: var(--score-color);
+      stroke-width: 12;
+      stroke-linecap: round;
+      stroke-dasharray: 502.65;
+      stroke-dashoffset: 502.65;
+      transition: stroke-dashoffset 2s var(--transition), stroke 0.9s ease;
+    }
+
+    .score-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-number {
+      font-size: 42px;
+      font-weight: 800;
+      color: var(--score-color);
+      line-height: 1;
+      letter-spacing: -1px;
+      transition: color 0.9s ease;
+    }
+
+    .score-grade {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--subtle);
+      margin-top: 2px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .score-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--subtle);
+      letter-spacing: 0.5px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .score-breakdown-toggle, .co2-breakdown-toggle {
+      background: none;
+      border: none;
+      color: var(--subtle);
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .score-breakdown-toggle:hover, .co2-breakdown-toggle:hover {
+      background: rgba(0,0,0,0.03);
+      color: var(--text);
+    }
+
+    .toggle-icon {
+      font-size: 8px;
+      transition: transform 0.3s ease;
+    }
+
+    .score-breakdown-toggle.active .toggle-icon, .co2-breakdown-toggle.active .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .score-breakdown-box, .co2-breakdown-box {
+      width: 100%;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: max-height 0.4s ease, opacity 0.4s ease, margin-top 0.4s ease;
+      text-align: left;
+    }
+
+    .score-breakdown-box.open, .co2-breakdown-box.open {
+      max-height: 240px;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    .breakdown-item {
+      margin-bottom: 10px;
+    }
+
+    .breakdown-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .breakdown-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--subtle);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .breakdown-weight {
+      color: var(--text-secondary);
+    }
+
+    .breakdown-bar-bg {
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      border-radius: 3px;
+      transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* -------- CO2 CARD -------- */
+    .co2-card {
+      grid-area: co2;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .co2-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .co2-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .co2-icon-wrap {
+      width: 52px;
+      height: 52px;
+      background: var(--bg-alt);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .co2-info-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .co2-header-text {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--subtle);
+    }
+
+    .co2-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .co2-number {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .co2-unit {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--subtle);
+    }
+
+    .co2-estimate-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+    }
+
+    .estimate-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--subtle);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .estimate-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .co2-context {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      padding-left: 4px;
+    }
+
+    .story-hidden {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .story-reveal {
+      animation: fadeSlideIn 0.6s var(--transition) forwards;
+    }
+
+    /* -------- METRICS GRID -------- */
+    .metrics-grid {
+      grid-area: metrics;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .metric-icon {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border-radius: 12px;
+      background: var(--bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .metric-info { display: flex; flex-direction: column; }
+    .metric-label { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--subtle); }
+    .metric-value { font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .metric-detail { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    @media (max-width: 768px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+
+    /* -------- IMPACT VISUALIZATION -------- */
+    .impact-section {
+      margin-top: 20px;
+    }
+    .impact-header {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .impact-header-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .impact-grid { grid-template-columns: 1fr; }
+    }
+    .impact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    .impact-card.reveal {
+      animation: stageIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .impact-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .impact-icon {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 12px;
+      background: var(--bg-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .impact-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .impact-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+    }
+    .impact-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+    .impact-context {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    /* -------- EFFICIENCY GRAPHS -------- */
+    .graphs-card {
+      grid-area: graphs;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .graphs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .graphs-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .efficiency-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .efficiency-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .eff-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .eff-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #EDF2F7;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .eff-bar-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 1.5s var(--transition), background 0.5s ease;
+    }
+
+    /* -------- AI RECOMMENDATIONS -------- */
+    .recs-section {
+      margin-top: 16px;
+      animation: fadeSlideIn 0.6s var(--transition) 0.35s both;
+    }
+
+    .recs-header {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .recs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ai-rec-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left-width: 3px;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ai-rec-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ai-rec-card.sev-high { border-left-color: #ef5350; }
+    .ai-rec-card.sev-medium { border-left-color: #ff9800; }
+    .ai-rec-card.sev-low { border-left-color: #66bb6a; }
+
+    .ai-rec-icon { font-size: 20px; }
+    .ai-rec-info { flex: 1; }
+    .ai-rec-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;}
+    .ai-rec-severity { font-size: 10px; text-transform: uppercase; font-weight: 800; padding: 4px 8px; border-radius: 4px; letter-spacing: 0.5px;}
+    
+    .sev-high .ai-rec-severity { background: #ffebee; color: #c62828; }
+    .sev-medium .ai-rec-severity { background: #fff3e0; color: #ef6c00; }
+    .sev-low .ai-rec-severity { background: #e8f5e9; color: #2e7d32; }
+
+    .ai-rec-desc { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.5; }
+    .ai-rec-fix { font-size: 13px; color: var(--dark); background: #f1f8e9; padding: 10px; border-radius: 6px; border: 1px solid rgba(102, 187, 106, 0.2); }
+    .ai-rec-co2 { font-size: 12px; color: var(--primary); margin-top: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px;}
+    .ai-rec-loading { font-size: 13px; color: var(--text-secondary); padding: 20px; text-align: center; background: var(--bg); border-radius: 8px; border: 1px dashed var(--border); }
+
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+    .priority-badge.high   { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+    .priority-badge.medium { background: #fff8e1; color: #e65100; border: 1px solid #ffcc80; }
+    .priority-badge.low    { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+
+    .ai-rec-priority-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    /* -------- DOWNLOAD BUTTON -------- */
+    .download-btn {
+      background: white;
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .download-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(46,125,50,0.15);
+      transform: translateY(-1px);
+    }
+
+    /* -------- PRINT REPORT -------- */
+    #print-report { display: none; }
+
+    .mini-compare {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.45s var(--transition) both;
+    }
+
+    .mini-compare.visible {
+      display: block;
+    }
+
+    .mini-compare-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .mini-compare-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mini-compare-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .mini-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .mini-compare-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: var(--card);
+    }
+
+    .mini-compare-card.after {
+      background: linear-gradient(160deg, #fafffa, #f0faf0);
+      border-color: rgba(102, 187, 106, 0.35);
+    }
+
+    .mini-compare-card-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      font-weight: 800;
+      color: var(--subtle);
+      margin-bottom: 10px;
+    }
+
+    .mini-compare-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mini-compare-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eef2f1;
+    }
+
+    .mini-compare-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .mini-compare-row span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .mini-compare-row strong {
+      color: var(--text);
+    }
+
+    .mini-compare-card.after strong {
+      color: var(--primary);
+    }
+
+    @media print {
+      body > *:not(#print-report) { display: none !important; }
+      #print-report {
+        display: block !important;
+        font-family: 'Inter', sans-serif;
+        color: #1a1a1a;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 32px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .pr-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #2e7d32;
+        padding-bottom: 16px;
+        margin-bottom: 24px;
+      }
+      .pr-brand { font-size: 22px; font-weight: 800; color: #2e7d32; }
+      .pr-date { font-size: 11px; color: #888; }
+      .pr-url { font-size: 12px; color: #555; background: #f5f5f5; padding: 6px 12px; border-radius: 6px; margin-bottom: 24px; }
+      .pr-section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #2e7d32; margin: 24px 0 12px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+      .pr-score-row { display: flex; gap: 24px; margin-bottom: 16px; }
+      .pr-stat-box { flex: 1; background: #f9fbe7; border-radius: 10px; padding: 16px; text-align: center; }
+      .pr-stat-val { font-size: 28px; font-weight: 800; color: #2e7d32; display: block; }
+      .pr-stat-label { font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+      .pr-rec-card { border: 1px solid #e0e0e0; border-left: 4px solid #ccc; border-radius: 8px; padding: 14px; margin-bottom: 10px; page-break-inside: avoid; }
+      .pr-rec-card.high   { border-left-color: #ef5350; }
+      .pr-rec-card.medium { border-left-color: #ffa726; }
+      .pr-rec-card.low    { border-left-color: #66bb6a; }
+      .pr-rec-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+      .pr-rec-fix { font-size: 12px; background: #f1f8e9; padding: 8px; border-radius: 4px; margin-top: 6px; }
+      .pr-rec-co2 { font-size: 11px; color: #388e3c; margin-top: 4px; font-weight: 700; }
+      .pr-badge { display: inline-block; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 10px; text-transform: uppercase; margin-left: 8px; vertical-align: middle; }
+      .pr-badge.high   { background: #ffebee; color: #b71c1c; }
+      .pr-badge.medium { background: #fff8e1; color: #e65100; }
+      .pr-badge.low    { background: #e8f5e9; color: #1b5e20; }
+      .pr-cmp-grid { display: flex; gap: 16px; }
+      .pr-cmp-col { flex: 1; border: 1px solid #e0e0e0; border-radius: 8px; padding: 14px; }
+      .pr-cmp-col.after { background: #f1f8e9; border-color: #a5d6a7; }
+      .pr-cmp-col-title { font-weight: 800; font-size: 13px; margin-bottom: 10px; color: #333; }
+      .pr-cmp-col.after .pr-cmp-col-title { color: #2e7d32; }
+      .pr-cmp-row { display: flex; justify-content: space-between; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #f0f0f0; }
+      .pr-cmp-row:last-child { border-bottom: none; }
+      .pr-cmp-lbl { color: #666; }
+      .pr-cmp-val { font-weight: 700; color: #1a1a1a; }
+      .pr-cmp-val.green { color: #2e7d32; }
+      .pr-footer { text-align: center; font-size: 10px; color: #aaa; margin-top: 32px; padding-top: 16px; border-top: 1px solid #eee; }
+    }
+
+    /* -------- FIX SIMULATOR -------- */
+    .fix-container {
+      margin-top: 24px;
+      text-align: center;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      animation: fadeSlideIn 0.6s var(--transition) 0.5s both;
+    }
+
+    .fix-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      box-shadow: var(--shadow-green);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fix-btn:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 6px 20px rgba(46, 125, 50, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .fix-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .dash-footer {
+      margin-top: 40px;
+      padding-bottom: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dash-footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    /* -------- WHY THIS MATTERS -------- */
+    .why-matters {
+      margin-top: 32px;
+      text-align: center;
+      padding: 20px 32px;
+      border-top: 1px solid var(--border);
+      opacity: 0;
+      transition: opacity 0.8s ease 0.3s;
+    }
+    .why-matters.visible { opacity: 1; }
+    .why-matters-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 520px;
+      margin: 0 auto;
+      font-style: italic;
+      letter-spacing: 0.1px;
+    }
+    .why-matters-text strong {
+      color: var(--subtle);
+      font-style: normal;
+    }
+
+    /* -------- GENERATE CODE MODAL -------- */
+    .gen-btn {
+      background: var(--text);
+      color: white;
+      border: none;
+      padding: 11px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-md);
+    }
+    .gen-btn:hover {
+      background: #333;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-1px);
+    }
+
+    .code-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .code-modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .code-modal {
+      background: #0d1117;
+      border-radius: 20px;
+      width: min(740px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+    }
+    .code-modal-overlay.open .code-modal {
+      transform: translateY(0) scale(1);
+    }
+    .code-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .code-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #e6edf3;
+      line-height: 1.3;
+    }
+    .code-modal-subtitle {
+      font-size: 12px;
+      color: #7d8590;
+      margin-top: 4px;
+    }
+    .code-modal-close {
+      background: #21262d;
+      border: none;
+      color: #7d8590;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s;
+    }
+    .code-modal-close:hover { background: #30363d; color: #e6edf3; }
+    .code-diff-block {
+      margin-bottom: 28px;
+    }
+    .code-diff-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #7d8590;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .code-diff-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #21262d;
+    }
+    .code-diff {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 12.5px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #21262d;
+    }
+    .diff-line {
+      padding: 5px 16px;
+      display: flex;
+      gap: 12px;
+      line-height: 1.6;
+    }
+    .diff-line.removed {
+      background: rgba(248, 81, 73, 0.12);
+      color: #ff7b72;
+      border-left: 3px solid #f85149;
+    }
+    .diff-line.added {
+      background: rgba(63, 185, 80, 0.1);
+      color: #7ee787;
+      border-left: 3px solid #3fb950;
+    }
+    .diff-line.neutral {
+      background: #161b22;
+      color: #7d8590;
+      border-left: 3px solid transparent;
+    }
+    .diff-sign {
+      color: inherit;
+      opacity: 0.6;
+      font-weight: 700;
+      user-select: none;
+      width: 12px;
+      flex-shrink: 0;
+    }
+    .diff-code { flex: 1; white-space: pre; overflow-x: auto; }
+    .code-diff-explain {
+      font-size: 12px;
+      color: #8b949e;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #161b22;
+      border-radius: 8px;
+      border-left: 3px solid #388e3c;
+      line-height: 1.6;
+    }
+    .code-diff-explain strong { color: #7ee787; }
+
+    /* ========================================
+       SCREEN 4 — COMPARISON VIEW
+       ======================================== */
+    .screen-comparison {
+      z-index: 4;
+      padding: 80px 24px 32px;
+      overflow-y: auto;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .comparison-inner {
+      max-width: 880px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .comparison-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      animation: fadeSlideIn 0.5s var(--transition) both;
+    }
+
+    .comparison-header {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 8px;
+      animation: fadeSlideIn 0.5s var(--transition) 0.1s both;
+    }
+
+    .comparison-subtitle {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 32px;
+      animation: fadeSlideIn 0.5s var(--transition) 0.15s both;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 24px;
+      align-items: stretch;
+      animation: fadeSlideIn 0.5s var(--transition) 0.2s both;
+    }
+
+    @media (max-width: 700px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+      .compare-arrow {
+        transform: rotate(90deg);
+        margin: 4px auto;
+      }
+    }
+
+    .compare-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .compare-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .opt-label {
+      font-size: 10px;
+      background: #e8f5e9;
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .compare-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .compare-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-stat:last-child { border-bottom: none; padding-bottom:0; }
+
+    .compare-label {
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .compare-val {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .compare-val.improved {
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .compare-grade {
+      margin-left: 8px;
+      font-weight: 800;
+    }
+
+    .compare-card.compare-after {
+      background: linear-gradient(160deg, #fafffa, #f0faf0);
+      border-color: rgba(102, 187, 106, 0.4);
+      box-shadow: 0 8px 32px rgba(102, 187, 106, 0.12);
+      position: relative;
+    }
+
+    .compare-card.compare-after::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      border-radius: var(--radius-lg);
+      box-shadow: inset 0 0 0 2px rgba(102, 187, 106, 0.15);
+      pointer-events: none;
+    }
+
+    .compare-arrow {
+      font-size: 28px;
+      color: var(--accent);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    /* Summary box */
+    .comparison-summary {
+      margin-top: 32px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.5s var(--transition) 0.35s both;
+    }
+
+    @media (max-width: 500px) {
+      .comparison-summary { grid-template-columns: 1fr; }
+    }
+
+    .summary-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-delta {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .comparison-cta-row {
+      margin-top: 32px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      animation: fadeSlideIn 0.5s var(--transition) 0.4s both;
+    }
+
+    .cta-secondary {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--subtle);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cta-primary {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      background: var(--primary);
+      border: none;
+      border-radius: var(--radius-full);
+      padding: 12px 24px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cta-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-green);
+    }
+
+    /* ========================================
+       ANIMATIONS
+       ======================================== */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+    @media (max-width: 640px) {
+      .top-nav { padding: 12px 16px; }
+
+      .score-card { padding: 28px 20px; }
+
+      .score-ring-wrapper { width: 150px; height: 150px; }
+      .score-ring-svg { width: 150px; height: 150px; }
+      .score-number { font-size: 38px; }
+
+      .metrics-grid,
+      .recs-grid { grid-template-columns: 1fr; }
+
+      .mini-compare-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Global Ticker */
+    .global-carbon-ticker {
+      font-size: 13px;
+      color: var(--subtle);
+      font-weight: 500;
+      background: rgba(46, 125, 50, 0.05);
+      border: 1px solid rgba(46, 125, 50, 0.15);
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .global-carbon-ticker strong {
+      color: var(--primary);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 768px) {
+      .global-carbon-ticker { display: none; }
+    }
+
+    /* VS Compare Layout */
+    .screen-vs-compare {
+      padding: 80px 24px 40px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+    .vs-compare-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      position: relative;
+    }
+    .vs-col {
+      flex: 1;
+      max-width: 400px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vs-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--text);
+      color: var(--card);
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+    .vs-header {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      padding: 12px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      word-break: break-all;
+    }
+    .vs-score-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+    .vs-score-card.winner {
+      border-color: var(--primary);
+      box-shadow: 0 12px 32px rgba(46, 125, 50, 0.15);
+      transform: translateY(-8px);
+    }
+    .vs-score-card.winner::before {
+      content: '🏆 WINNER';
+      display: block;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+    .vs-grade {
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 24px;
+    }
+    .vs-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vs-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .vs-line:last-child { border: none; padding: 0; }
+    .vs-line span { color: var(--subtle); }
+    .vs-line strong { font-weight: 700; color: var(--text); }
+    .vs-action-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--primary);
+      background: rgba(46, 125, 50, 0.05);
+      border: 1px solid rgba(46, 125, 50, 0.15);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .vs-action-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+    
+    @media (max-width: 768px) {
+      .vs-compare-grid { flex-direction: column; }
+      .vs-badge { margin: 12px 0; }
+    }
+
+    /* ========================================
+       2026 UI REDESIGN OVERRIDES
+       ======================================== */
+    :root {
+      --bg: #f5f7f2 !important;
+      --border: #e2e8e0 !important;
+    }
+    body {
+      background: var(--bg) !important;
+      font-size: 16px !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    h1, h2, h3, h4, .graphs-title, .recs-header, .impact-header, .mini-compare-title {
+      font-size: 20px !important;
+      font-weight: 600 !important;
+    }
+    .metric-value, .vs-green, .vs-co2, .vs-size, .vs-score-card strong, .score-number { font-weight: 700 !important; }
+
+    /* Space between sections */
+    .dashboard-grid, .impact-grid, .vs-compare-grid { gap: 24px !important; }
+
+    /* Universal Card Style */
+    .landing-input-card, .score-card, .co2-card, .metric-card, .graphs-card, .impact-card, .recs-section, .mini-compare-card, .vs-score-card, .ai-rec-card, .offset-panel {
+      background: #FFFFFF !important;
+      border: 1px solid #e2e8e0 !important;
+      border-radius: 16px !important;
+      padding: 24px !important;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06) !important;
+      transition: transform 200ms ease, box-shadow 200ms ease !important;
+    }
+    .landing-input-card:hover, .score-card:hover, .co2-card:hover, .metric-card:hover, .graphs-card:hover, .impact-card:hover, .recs-section:hover, .mini-compare-card:hover, .vs-score-card:hover, .ai-rec-card:hover, .offset-panel:hover {
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.10) !important;
+    }
+
+    /* Carbon Ticker */
+    .global-carbon-ticker {
+      background: #ffffff !important;
+      border: 1px solid var(--primary) !important;
+      border-radius: 100px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      padding: 6px 16px !important;
+      gap: 8px !important;
+    }
+    .global-carbon-ticker::before {
+      content: '';
+      display: block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      animation: tickerBlink 1s infinite alternate;
+    }
+    @keyframes tickerBlink { 0% { opacity: 0.2; } 100% { opacity: 1; } }
+    #ticker-val {
+      color: var(--primary) !important;
+      font-weight: bold !important;
+    }
+
+    /* Score Circle */
+    .score-ring-wrapper { width: 180px !important; height: 180px !important; }
+    .score-grade { font-size: 24px !important; font-weight: 800 !important; display: block; margin-top: -5px; }
+    .score-ring-fill { transition: stroke-dashoffset 1.2s ease-out, stroke 0.9s ease !important; }
+
+    /* Grade Spectrum */
+    .rating-scale-bar { height: 24px !important; border-radius: 12px !important; }
+    .rating-marker { transition: left 1s ease-out !important; box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important; }
+
+    /* Impact Cards */
+    .impact-value { font-size: 36px !important; font-weight: bold !important; }
+    .impact-icon {
+      width: 48px !important; height: 48px !important;
+      font-size: 24px !important;
+      background: #EEF4EE !important;
+      border-radius: 12px !important;
+      display: flex !important; align-items: center !important; justify-content: center !important;
+    }
+    .impact-card { opacity: 0; transform: translateY(20px); }
+    .impact-card.visible { animation: fadeSlideUp 0.6s ease-out forwards; }
+    .impact-card:nth-child(1).visible { animation-delay: 0.0s; }
+    .impact-card:nth-child(2).visible { animation-delay: 0.08s; }
+    .impact-card:nth-child(3).visible { animation-delay: 0.16s; }
+
+    /* Efficiency Bars */
+    .eff-bar-fill { transition: width 1s ease-out, background-color 0.5s ease-out !important; }
+    .eff-label-row span:last-child { opacity: 0; transition: opacity 0.5s ease 1s !important; }
+    #stage-graphs.stage-visible .eff-label-row span:last-child { opacity: 1; }
+
+    /* AI Recs */
+    .ai-rec-card { opacity: 0; transform: translateY(20px); }
+    .ai-rec-card.visible { animation: fadeSlideUp 0.5s ease-out forwards; }
+    .priority-badge { border-radius: 100px !important; color: #fff !important; padding: 4px 12px !important; }
+    .priority-badge.high { background: #E53935 !important; border:none !important; }
+    .priority-badge.medium { background: #F9A825 !important; border:none !important; }
+    .priority-badge.low { background: #43A047 !important; border:none !important; }
+    .ai-rec-co2 { font-size: 16px !important; font-weight: bold !important; color: var(--primary) !important; margin-top: 12px !important; }
+
+    /* Diff / Snapshot */
+    .mini-compare-grid {
+      grid-template-columns: 1fr 1px 1fr !important;
+      gap: 24px !important;
+    }
+    .mini-compare-divider { background: var(--border); width: 1px; height: 100%; border-radius: 2px; }
+    .mini-compare-card.after strong { color: var(--primary) !important; font-weight: bold !important; }
+
+    @media (max-width: 768px) {
+      .mini-compare-grid { grid-template-columns: 1fr !important; }
+      .mini-compare-divider { display: none !important; }
+    }
+    
+    /* Staged Animations */
+    .stage-entry { opacity: 0; transform: translateY(30px); }
+    .stage-entry.stage-visible { animation: smoothStageIn 0.8s ease-out forwards; }
+    @keyframes smoothStageIn { to { opacity:1; transform: translateY(0); } }
+    @keyframes fadeSlideUp { to { opacity:1; transform: translateY(0); } }
+
+    /* Buttons */
+    button { 
+      border-radius: 100px !important; 
+      transition: all 200ms ease !important; 
+      cursor: pointer !important;
+      user-select: none !important;
+      -webkit-font-smoothing: antialiased !important;
+    }
+    .cta-primary, #audit-btn, .fix-btn, .gen-btn { background: var(--primary) !important; color: #fff !important; }
+    .cta-primary:hover, #audit-btn:hover, .fix-btn:hover, .gen-btn:hover { transform: scale(1.02) !important; }
+    .cta-secondary, .download-btn { background: #fff !important; border: 1.5px solid var(--primary) !important; color: var(--primary) !important; }
+    .cta-secondary:hover, .download-btn:hover { background: rgba(46,125,50,0.05) !important; }
+
+  </style>
+</head>
+<body>
+  <!-- Environment variables for local running -->
+  <script src="env.js"></script>
+
+
+  <!-- Subtle Eco Background Blobs -->
+  <div class="eco-bg" aria-hidden="true">
+    <div class="eco-blob eco-blob--1"></div>
+    <div class="eco-blob eco-blob--2"></div>
+    <div class="eco-blob eco-blob--3"></div>
+  </div>
+
+  <!-- ===== TOP NAVIGATION ===== -->
+  <nav class="top-nav" id="top-nav">
+    <div class="nav-brand" onclick="goHome()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89-.82"/>
+        <path d="M17 8A5 5 0 0 0 12 3c-3.46 0-6.8 2.08-8.53 5.47C2 11 2 14 4 16c2.5 2.5 6.05 2.05 9-1 2.82-2.94 4-7 4-7Z"/>
+      </svg>
+      Carbnr
+    </div>
+    
+    <!-- Real-Time Carbon Ticker -->
+    <div class="global-carbon-ticker" id="global-ticker" title="Global internet emissions since opening this page">
+      Since you arrived, websites have produced <strong id="ticker-val">0</strong> kg of CO₂
+    </div>
+
+    <div class="nav-actions" id="nav-actions">
+      <!-- Dynamic buttons injected by JS -->
+    </div>
+  </nav>
+
+  <!-- ===== SCREEN 1: LANDING ===== -->
+  <div class="app-screen screen-landing active" id="screen-landing">
+    <div class="landing-inner">
+      <div class="landing-hero">
+        <div class="landing-badge">
+          🌿 Sustainable Web Audit
+        </div>
+        <h1>Measure your website's<br><span>carbon footprint</span></h1>
+        <p>Analyze any website's environmental impact and get AI-powered recommendations to build a greener, faster web.</p>
+      </div>
+
+      <div class="landing-input-card">
+        <div class="input-group">
+          <label class="input-label" for="url-input">Website URL</label>
+          <div class="url-input-wrapper">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <input
+              type="url"
+              id="url-input"
+              placeholder="https://example.com"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="url-input-wrapper" style="margin-top: 12px;">
+            <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+            <input
+              type="url"
+              id="compare-url-input"
+              placeholder="Competitor URL (Optional for Compare Mode)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <p class="input-error" id="input-error"></p>
+          <button id="audit-btn" type="button">🌱 Analyze Website</button>
+        </div>
+      </div>
+
+      <div class="landing-stats">
+        <div class="landing-stat-card">
+          <div class="stat-icon-wrap">🌐</div>
+          <div class="stat-info">
+            <span class="stat-label">Internet Footprint</span>
+            <span class="stat-value">~3.7%</span>
+            <span class="stat-desc">of global emissions</span>
+          </div>
+        </div>
+        <div class="landing-stat-card">
+          <div class="stat-icon-wrap">📦</div>
+          <div class="stat-info">
+            <span class="stat-label">Avg Page Size</span>
+            <span class="stat-value">2.4 MB</span>
+            <span class="stat-desc">Growing every year</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="landing-footer">
+        Built with 🌱 by <a href="#">Carbnr</a> — Making the web sustainable, one site at a time.
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 2: LOADING ===== -->
+  <div class="app-screen screen-loading" id="screen-loading">
+    <div class="cinema-scene">
+      <div class="cinema-stage">
+        <!-- Orbiting Leaves -->
+        <div class="orbit-ring">
+          <div class="orbit-leaf"></div>
+          <div class="orbit-leaf"></div>
+          <div class="orbit-leaf"></div>
+          <div class="orbit-leaf"></div>
+          <div class="orbit-leaf"></div>
+          <div class="orbit-leaf"></div>
+        </div>
+
+      <svg id="cinema-tree" viewBox="0 0 500 620" aria-hidden="true">
+        <defs>
+          <path id="ct-leaf-shape" d="M0,-18 C-11,-14 -14,-5 -9,2 C-5,7 0,10 0,10 C0,10 5,7 9,2 C14,-5 11,-14 0,-18Z" />
+        </defs>
+
+        <ellipse class="ct-ground-shadow" cx="250" cy="502" rx="88" ry="18"></ellipse>
+        <circle class="ct-seed" cx="250" cy="486" r="7"></circle>
+        <path class="ct-sprout" d="M250 483 C247 474 246 467 250 458 C253 468 254 474 250 483"></path>
+        <path class="ct-trunk" d="M250 486 C248 452 248 426 252 392 C258 334 261 287 254 232 C250 202 248 172 250 138"></path>
+
+        <path class="ct-branch ct-branch-1" d="M252 340 C222 324 197 308 166 280"></path>
+        <path class="ct-branch ct-branch-2" d="M253 328 C286 312 320 292 348 260"></path>
+        <path class="ct-branch ct-branch-3" d="M253 276 C223 256 202 238 181 214"></path>
+        <path class="ct-branch ct-branch-4" d="M255 258 C285 240 309 220 329 196"></path>
+        <path class="ct-branch ct-branch-5" d="M252 218 C229 200 213 182 199 160"></path>
+        <path class="ct-branch ct-branch-6" d="M254 205 C278 188 296 170 308 148"></path>
+        <path class="ct-branch ct-branch-7" d="M247 186 C230 171 218 158 208 142"></path>
+        <path class="ct-branch ct-branch-8" d="M257 176 C273 162 286 148 294 132"></path>
+
+        <g class="ct-canopy">
+          <use href="#ct-leaf-shape" x="152" y="276" class="ct-leaf cl-1"  style="--lr:-34deg; --lx:-20px;"></use>
+          <use href="#ct-leaf-shape" x="180" y="252" class="ct-leaf cl-2"  style="--lr:8deg; --lx:-14px;"></use>
+          <use href="#ct-leaf-shape" x="343" y="258" class="ct-leaf cl-3"  style="--lr:26deg; --lx:22px;"></use>
+          <use href="#ct-leaf-shape" x="315" y="226" class="ct-leaf cl-4"  style="--lr:-18deg; --lx:16px;"></use>
+          <use href="#ct-leaf-shape" x="175" y="214" class="ct-leaf cl-5"  style="--lr:-42deg; --lx:-22px;"></use>
+          <use href="#ct-leaf-shape" x="198" y="194" class="ct-leaf cl-6"  style="--lr:16deg; --lx:-10px;"></use>
+          <use href="#ct-leaf-shape" x="328" y="192" class="ct-leaf cl-7"  style="--lr:38deg; --lx:18px;"></use>
+          <use href="#ct-leaf-shape" x="300" y="170" class="ct-leaf cl-8"  style="--lr:-22deg; --lx:12px;"></use>
+          <use href="#ct-leaf-shape" x="194" y="158" class="ct-leaf cl-9"  style="--lr:-48deg; --lx:-18px;"></use>
+          <use href="#ct-leaf-shape" x="216" y="140" class="ct-leaf cl-10" style="--lr:10deg; --lx:-8px;"></use>
+          <use href="#ct-leaf-shape" x="304" y="146" class="ct-leaf cl-11" style="--lr:30deg; --lx:10px;"></use>
+          <use href="#ct-leaf-shape" x="286" y="128" class="ct-leaf cl-12" style="--lr:-15deg; --lx:8px;"></use>
+          <use href="#ct-leaf-shape" x="228" y="122" class="ct-leaf cl-13" style="--lr:-34deg; --lx:-6px;"></use>
+          <use href="#ct-leaf-shape" x="246" y="106" class="ct-leaf cl-14" style="--lr:4deg; --lx:5px;"></use>
+          <use href="#ct-leaf-shape" x="268" y="108" class="ct-leaf cl-15" style="--lr:24deg; --lx:8px;"></use>
+          <use href="#ct-leaf-shape" x="236" y="92"  class="ct-leaf cl-16" style="--lr:-18deg; --lx:-4px;"></use>
+          <use href="#ct-leaf-shape" x="258" y="88"  class="ct-leaf cl-17" style="--lr:12deg; --lx:5px;"></use>
+          <use href="#ct-leaf-shape" x="278" y="116" class="ct-leaf cl-18" style="--lr:34deg; --lx:8px;"></use>
+        </g>
+      </svg>
+      </div>
+    </div>
+
+    <div class="cinema-text">
+      <p class="loading-msg" id="cinema-msg">Analyzing website impact</p>
+      <p class="loading-sub" id="cinema-sub">Optimizing sustainability metrics</p>
+      <div class="loading-dots-row" aria-hidden="true">
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+        <div class="loading-dot"></div>
+      </div>
+      <div class="loading-phase" id="loading-phase"></div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 3: SITE VS SITE COMPARE ===== -->
+  <div class="app-screen screen-vs-compare" id="screen-vs-compare">
+      <div class="dashboard-inner" style="max-width: 1000px; width:100%;">
+         <div class="dash-hero" style="margin-bottom: 24px; text-align:center;">
+            <h1>Head-to-Head Analysis</h1>
+            <p>Comparing carbon footprints live</p>
+         </div>
+         <div class="vs-compare-grid">
+             <!-- Left: Primary Site -->
+             <div class="vs-col">
+                  <div class="vs-header" id="vs-url-1">site1.com</div>
+                  <div class="vs-score-card" id="vs-card-1">
+                      <div class="vs-grade" id="vs-grade-1">A</div>
+                      <div class="vs-meta">
+                          <div class="vs-line"><span>Green Score</span><strong id="vs-green-1">98</strong></div>
+                          <div class="vs-line"><span>CO₂ / visit</span><strong id="vs-co2-1">0.12g</strong></div>
+                          <div class="vs-line"><span>Page Size</span><strong id="vs-size-1">1.2 MB</strong></div>
+                      </div>
+                  </div>
+                  <button class="vs-action-btn" onclick="viewSiteDashboard(1)">📊 View Dashboard</button>
+             </div>
+             <!-- VS Badge -->
+             <div class="vs-badge">VS</div>
+             <!-- Right: Competitor Site -->
+             <div class="vs-col">
+                  <div class="vs-header" id="vs-url-2">site2.com</div>
+                  <div class="vs-score-card" id="vs-card-2">
+                      <div class="vs-grade" id="vs-grade-2">C</div>
+                      <div class="vs-meta">
+                          <div class="vs-line"><span>Green Score</span><strong id="vs-green-2">60</strong></div>
+                          <div class="vs-line"><span>CO₂ / visit</span><strong id="vs-co2-2">0.50g</strong></div>
+                          <div class="vs-line"><span>Page Size</span><strong id="vs-size-2">3.1 MB</strong></div>
+                      </div>
+                  </div>
+                  <button class="vs-action-btn" onclick="viewSiteDashboard(2)">📊 View Dashboard</button>
+             </div>
+         </div>
+         <div style="text-align:center; margin-top: 30px;">
+             <button class="nav-btn" onclick="goHome()">⬅ Back to start</button>
+         </div>
+      </div>
+  </div>
+
+  <!-- ===== SCREEN 4: DASHBOARD ===== -->
+  <div class="app-screen screen-dashboard" id="screen-dashboard">
+    <div class="dashboard-inner">
+      <div class="dash-topbar">
+        <button class="back-btn" id="back-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          New Audit
+        </button>
+        <div class="topbar-modes" id="topbar-modes" style="display:none;">
+          <button class="mode-btn" id="btn-preview-mode" onclick="togglePreviewMode()">⚡ Optimized Preview</button>
+        </div>
+      </div>
+
+      <div class="dash-url-label" id="dash-url-label">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10"/></svg>
+        Results for: <span id="dash-url-value">—</span>
+      </div>
+
+      <!-- Preview Mode Banner -->
+      <div class="preview-banner" id="preview-banner">
+        <span class="preview-banner-icon">🔭</span>
+        <span class="preview-banner-text">Showing <strong>estimated optimized metrics</strong>. These values simulate the impact of applying all AI recommendations.</span>
+        <span class="preview-badge">PREVIEW</span>
+      </div>
+
+      <!-- Carbon Rating Hero -->
+      <div class="carbon-hero stage-entry" id="stage-hero">
+        <div class="carbon-hero-url" id="hero-url">Website carbon results for: —</div>
+        <div class="carbon-hero-main">
+          <div class="carbon-hero-badge" id="hero-badge">—</div>
+          <div class="carbon-hero-info">
+            <div class="carbon-hero-headline" id="hero-headline">Analyzing your website…</div>
+            <div class="carbon-hero-percentile" id="hero-percentile"></div>
+            <div class="rating-scale">
+              <div class="rating-scale-bar">
+                <div class="rating-scale-labels">
+                  <span class="scale-label">A+</span>
+                  <span class="scale-label">A</span>
+                  <span class="scale-label">B</span>
+                  <span class="scale-label">C</span>
+                  <span class="scale-label">D</span>
+                  <span class="scale-label">E</span>
+                  <span class="scale-label">F</span>
+                </div>
+                <div class="rating-marker" id="hero-marker"><div class="rating-marker-inner">🌿</div></div>
+                <div class="global-avg-marker" style="left:50%">
+                  <span class="global-avg-pill"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Global average</span>
+                  <span class="global-avg-line"></span>
+                  <span class="global-avg-arrow"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carbon-hero-meta">
+          <span class="carbon-hero-date" id="hero-date">Tested just now</span>
+          <button class="copy-url-btn" id="copy-url-btn" onclick="copyAuditUrl()">Copy URL <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Score -->
+        <div class="score-card stage-entry" id="stage-score">
+          <div class="score-ring-wrapper">
+            <svg class="score-ring-svg" viewBox="0 0 180 180">
+              <circle class="score-ring-bg" cx="90" cy="90" r="86" stroke-width="8" />
+              <circle class="score-ring-fill" id="score-ring" cx="90" cy="90" r="86" stroke-width="8" stroke-dasharray="540.35" stroke-dashoffset="540.35" />
+            </svg>
+            <div class="score-center">
+              <span class="score-number" id="score-number">0</span>
+              <span class="score-grade" id="score-grade">—</span>
+            </div>
+          </div>
+          <span class="score-label">🌱 Green Score</span>
+          
+          <button class="score-breakdown-toggle" onclick="toggleScoreBreakdown()">How is this calculated? <span class="toggle-icon">▼</span></button>
+          
+          <div class="score-breakdown-box" id="score-breakdown-box">
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>Performance</span><span class="breakdown-weight">50%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="breakdown-perf"></div></div>
+             </div>
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>Page Size</span><span class="breakdown-weight">30%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="breakdown-size"></div></div>
+             </div>
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>Requests</span><span class="breakdown-weight">20%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="breakdown-req"></div></div>
+             </div>
+          </div>
+        </div>
+
+        <!-- CO2 -->
+        <div class="co2-card stage-entry" id="stage-co2">
+          <div class="co2-main" id="story-step-1">
+            <div class="co2-icon-wrap">🌿</div>
+            <div class="co2-info-wrap">
+              <span class="co2-header-text">Carbon Output</span>
+              <div class="co2-value-row">
+                <span class="co2-number" id="co2-number">0.00</span>
+                <span class="co2-unit">g / visit</span>
+              </div>
+            </div>
+          </div>
+          <div class="co2-estimate-box story-hidden" id="story-step-2">
+            <span class="estimate-title">Yearly Impact (Est.)</span>
+            <span class="estimate-value" id="co2-yearly">0.0 kg CO₂</span>
+          </div>
+          <button class="co2-breakdown-toggle story-hidden" id="story-step-4" onclick="toggleCo2Breakdown()">What's causing this? <span class="toggle-icon">▼</span></button>
+          
+          <div class="co2-breakdown-box" id="co2-breakdown-box">
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>🖼️ Images</span><span class="breakdown-weight" id="cause-img-pct">0%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="cause-bar-img" style="background:#81c784"></div></div>
+             </div>
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>📜 Scripts</span><span class="breakdown-weight" id="cause-js-pct">0%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="cause-bar-js" style="background:#5c6bc0"></div></div>
+             </div>
+             <div class="breakdown-item">
+                <div class="breakdown-label"><span>📁 Other</span><span class="breakdown-weight" id="cause-other-pct">0%</span></div>
+                <div class="breakdown-bar-bg"><div class="breakdown-bar-fill" id="cause-bar-other" style="background:#26a69a"></div></div>
+             </div>
+          </div>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="metrics-grid stage-entry" id="stage-metrics">
+          <div class="metric-card">
+            <div class="metric-icon">⚡</div>
+            <div class="metric-info">
+              <span class="metric-label">Performance</span>
+              <span class="metric-value"><span id="metric-perf">0</span>%</span>
+              <span class="metric-detail" id="metric-perf-detail">Lighthouse Score</span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">📦</div>
+            <div class="metric-info">
+              <span class="metric-label">Page Size</span>
+              <span class="metric-value" id="metric-size">—</span>
+              <span class="metric-detail" id="metric-size-detail"></span>
+            </div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-icon">🔌</div>
+            <div class="metric-info">
+              <span class="metric-label">Requests</span>
+              <span class="metric-value" id="metric-requests">—</span>
+              <span class="metric-detail" id="metric-requests-detail"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Efficiency Graphs -->
+        <div class="graphs-card stage-entry" id="stage-graphs">
+          <div class="graphs-header">
+            <h3 class="graphs-title">📊 Efficiency Audit</h3>
+          </div>
+          <div class="efficiency-list">
+            <div class="efficiency-item">
+              <div class="eff-label-row">
+                <span>Speed Efficiency</span>
+                <span id="eff-val-perf">0%</span>
+              </div>
+              <div class="eff-bar-bg"><div class="eff-bar-fill" id="eff-bar-perf"></div></div>
+            </div>
+            <div class="efficiency-item">
+              <div class="eff-label-row">
+                <span>Size Efficiency</span>
+                <span id="eff-val-size">0%</span>
+              </div>
+              <div class="eff-bar-bg"><div class="eff-bar-fill" id="eff-bar-size"></div></div>
+            </div>
+            <div class="efficiency-item">
+              <div class="eff-label-row">
+                <span>Request Efficiency</span>
+                <span id="eff-val-req">0%</span>
+              </div>
+              <div class="eff-bar-bg"><div class="eff-bar-fill" id="eff-bar-req"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Impact Visualization -->
+      <div class="impact-section stage-entry" id="stage-impact">
+        <div class="impact-header">
+          🌍 Real-World Impact
+          <span class="impact-header-sub">Based on ~10,000 monthly visits</span>
+        </div>
+        <div class="impact-grid">
+          <div class="impact-card" id="impact-tea">
+            <div class="impact-icon">☕</div>
+            <div class="impact-info">
+              <span class="impact-value" id="impact-tea-val">—</span>
+              <span class="impact-label">Cups of tea boiled</span>
+              <span class="impact-context">Energy equivalent per year</span>
+            </div>
+          </div>
+          <div class="impact-card" id="impact-phone">
+            <div class="impact-icon">📱</div>
+            <div class="impact-info">
+              <span class="impact-value" id="impact-phone-val">—</span>
+              <span class="impact-label">Smartphone charges</span>
+              <span class="impact-context">Full battery cycles per year</span>
+            </div>
+          </div>
+          <div class="impact-card" id="impact-tree">
+            <div class="impact-icon">🌳</div>
+            <div class="impact-info">
+              <span class="impact-value" id="impact-tree-val">—</span>
+              <span class="impact-label">Trees needed to offset</span>
+              <span class="impact-context">Annual carbon absorption</span>
+            </div>
+          </div>
+          <div class="impact-card" id="impact-ev">
+            <div class="impact-icon">🚗</div>
+            <div class="impact-info">
+              <span class="impact-value" id="impact-ev-val">—</span>
+              <span class="impact-label">km in an electric car</span>
+              <span class="impact-context">Equivalent CO₂ from driving</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Recommendations -->
+      <div class="recs-section stage-entry" id="ai-recs-container" style="display: none;">
+         <h3 class="recs-header">✨ AI-Powered Suggestions</h3>
+         <div class="recs-list" id="ai-recs-list"></div>
+      </div>
+
+      <div class="mini-compare stage-entry" id="mini-compare">
+        <div class="mini-compare-header">
+          <div>
+            <div class="mini-compare-title">Before vs After Snapshot</div>
+            <div class="mini-compare-subtitle">Estimated impact using the current simulation logic.</div>
+          </div>
+          <button class="cta-secondary" type="button" onclick="showComparisonView()">Open Full Comparison</button>
+        </div>
+        <div class="mini-compare-grid">
+          <div class="mini-compare-card">
+            <div class="mini-compare-card-title">Current</div>
+            <div class="mini-compare-list">
+              <div class="mini-compare-row"><span>Green Score</span><strong id="mini-before-score">—</strong></div>
+              <div class="mini-compare-row"><span>CO₂ / Visit</span><strong id="mini-before-co2">—</strong></div>
+              <div class="mini-compare-row"><span>Page Size</span><strong id="mini-before-size">—</strong></div>
+              <div class="mini-compare-row"><span>Requests</span><strong id="mini-before-req">—</strong></div>
+            </div>
+          </div>
+          <div class="mini-compare-divider"></div>
+          <div class="mini-compare-card after">
+            <div class="mini-compare-card-title">Optimized</div>
+            <div class="mini-compare-list">
+              <div class="mini-compare-row"><span>Green Score</span><strong id="mini-after-score">—</strong></div>
+              <div class="mini-compare-row"><span>CO₂ / Visit</span><strong id="mini-after-co2">—</strong></div>
+              <div class="mini-compare-row"><span>Page Size</span><strong id="mini-after-size">—</strong></div>
+              <div class="mini-compare-row"><span>Requests</span><strong id="mini-after-req">—</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Suggestions CTA -->
+      <div class="fix-container" id="fix-container">
+         <button class="fix-btn" id="fix-btn" onclick="getSuggestionsFromCarbnr()">✨ Get Suggestions from Carbnr</button>
+         <button class="download-btn" id="download-btn" style="display:none;" onclick="downloadReport()">⬇ Download Report (PDF)</button>
+         <button class="gen-btn" id="gen-btn" style="display:none;" onclick="openCodeModal()">⚡ Generate Optimized Version</button>
+      </div>
+
+      <!-- Carbon Offset Panel -->
+      <div class="offset-panel" id="offset-panel">
+        <div class="offset-panel-title">🌍 Carbon Offset Estimator</div>
+        <p class="offset-panel-sub">What it would take to neutralize this site's annual footprint.</p>
+        <div class="offset-grid">
+          <div class="offset-stat">
+            <div class="offset-stat-icon">🌳</div>
+            <span class="offset-stat-val" id="offset-trees">0</span>
+            <span class="offset-stat-label">Trees to plant</span>
+          </div>
+          <div class="offset-stat">
+            <div class="offset-stat-icon">⚡</div>
+            <span class="offset-stat-val" id="offset-kwh">0</span>
+            <span class="offset-stat-label">kWh renewable energy</span>
+          </div>
+          <div class="offset-stat">
+            <div class="offset-stat-icon">💵</div>
+            <span class="offset-stat-val" id="offset-cost">$0</span>
+            <span class="offset-stat-label">Est. offset cost</span>
+          </div>
+        </div>
+        <p class="offset-note">Based on 10,000 monthly visits/yr • 1 tree absorbs ~21 kg CO₂/yr • offset credit ~$15/tonne</p>
+      </div>
+
+      <!-- Why This Matters -->
+      <div class="why-matters" id="why-matters">
+        <p class="why-matters-text">🌍 <strong>Why this matters:</strong> The internet produces nearly <strong>4% of global carbon emissions</strong>. Optimizing websites can significantly reduce this impact — one audit at a time.</p>
+      </div>
+
+      <footer class="dash-footer">
+        Built with 🌱 by <a href="#">Carbnr</a> — Making the web sustainable, one site at a time.
+      </footer>
+    </div>
+  </div>
+
+  <!-- ===== GENERATE CODE MODAL ===== -->
+  <div class="code-modal-overlay" id="code-modal-overlay" onclick="closeCodeModal(event)">
+    <div class="code-modal">
+      <div class="code-modal-header">
+        <div>
+          <div class="code-modal-title">⚡ Optimized Code Preview</div>
+          <div class="code-modal-subtitle">Simulated improvements based on your audit results</div>
+        </div>
+        <button class="code-modal-close" onclick="closeCodeModal()">&#x2715;</button>
+      </div>
+
+      <div class="code-diff-block">
+        <div class="code-diff-title">🖼️ Image Optimization</div>
+        <div class="code-diff">
+          <div class="diff-line neutral"><span class="diff-sign">&nbsp;</span><span class="diff-code">&lt;!-- hero image --&gt;</span></div>
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">&lt;img src="hero.png" width="1200"&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;img src="hero.webp" width="1200" loading="lazy" decoding="async"&gt;</span></div>
+        </div>
+        <div class="code-diff-explain">Convert PNG/JPG assets to <strong>WebP format</strong> for 25–35% smaller file sizes with the same quality. Adding <strong>loading="lazy"</strong> defers off-screen images, reducing initial page weight.</div>
+      </div>
+
+      <div class="code-diff-block">
+        <div class="code-diff-title">📜 Script Loading</div>
+        <div class="code-diff">
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">&lt;script src="analytics.js"&gt;&lt;/script&gt;</span></div>
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">&lt;script src="vendor.js"&gt;&lt;/script&gt;</span></div>
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">&lt;script src="app.js"&gt;&lt;/script&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;script src="vendor.js" defer&gt;&lt;/script&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;script src="app.js" defer&gt;&lt;/script&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;script src="analytics.js" defer&gt;&lt;/script&gt;</span></div>
+        </div>
+        <div class="code-diff-explain">Adding <strong>defer</strong> moves script execution after HTML parsing, reducing render-blocking. Inline analytics can often be loaded last to unblock critical rendering path.</div>
+      </div>
+
+      <div class="code-diff-block">
+        <div class="code-diff-title">🎞️ CSS Optimization</div>
+        <div class="code-diff">
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">&lt;link rel="stylesheet" href="styles.css"&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;link rel="stylesheet" href="styles.min.css"&gt;</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;</span></div>
+        </div>
+        <div class="code-diff-explain">Minifying CSS removes whitespace and comments for 20–40% smaller payloads. <strong>preconnect</strong> hints warm up third-party connections early, cutting font load latency.</div>
+      </div>
+
+      <div class="code-diff-block">
+        <div class="code-diff-title">📦 HTTP Caching</div>
+        <div class="code-diff">
+          <div class="diff-line neutral"><span class="diff-sign">&nbsp;</span><span class="diff-code"># .htaccess / nginx config</span></div>
+          <div class="diff-line removed"><span class="diff-sign">-</span><span class="diff-code">Cache-Control: no-cache</span></div>
+          <div class="diff-line added"><span class="diff-sign">+</span><span class="diff-code">Cache-Control: public, max-age=31536000, immutable</span></div>
+        </div>
+        <div class="code-diff-explain">Setting long-lived cache headers on static assets means returning visitors load <strong>zero bytes</strong> from those resources — the single biggest bandwidth win per repeat visit.</div>
+      </div>
+
+      <div style="text-align:center; margin-top:24px;">
+        <button class="fix-btn" onclick="closeCodeModal()" style="background:linear-gradient(135deg,#1b5e20,#2e7d32);">Done — Got It!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SCREEN 4: COMPARISON VIEW ===== -->
+  <div class="app-screen screen-comparison" id="screen-comparison">
+    <div class="comparison-inner">
+      <div class="comparison-topbar">
+        <button class="back-btn" id="back-to-dash" type="button" onclick="switchScreen('dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          Back to Dashboard
+        </button>
+      </div>
+
+      <h2 class="comparison-header">Optimization Impact</h2>
+      <p class="comparison-subtitle">Estimated results after applying AI recommendations</p>
+
+      <div class="comparison-grid">
+        <!-- Before Card -->
+        <div class="compare-card compare-before">
+          <div class="compare-title">Current</div>
+          <div class="compare-stats">
+            <div class="compare-stat">
+              <span class="compare-label">Green Score</span>
+              <div>
+                <span class="compare-val" id="cmp-before-score">-</span>
+                <span class="compare-grade" id="cmp-before-grade">-</span>
+              </div>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">CO₂ / Visit</span>
+              <span class="compare-val"><span id="cmp-before-co2">-</span>g</span>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">Page Size</span>
+              <span class="compare-val" id="cmp-before-size">-</span>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">Requests</span>
+              <span class="compare-val" id="cmp-before-req">-</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Arrow -->
+        <div class="compare-arrow">→</div>
+
+        <!-- After Card -->
+        <div class="compare-card compare-after">
+          <div class="compare-title">Optimized <span class="opt-label">AI Estimated</span></div>
+          <div class="compare-stats">
+            <div class="compare-stat">
+              <span class="compare-label">Green Score</span>
+              <div>
+                <span class="compare-val improved" id="cmp-after-score">-</span>
+                <span class="compare-grade" id="cmp-after-grade">-</span>
+              </div>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">CO₂ / Visit</span>
+              <span class="compare-val improved"><span id="cmp-after-co2">-</span>g</span>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">Page Size</span>
+              <span class="compare-val improved" id="cmp-after-size">-</span>
+            </div>
+            <div class="compare-stat">
+              <span class="compare-label">Requests</span>
+              <span class="compare-val improved" id="cmp-after-req">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Deltas -->
+      <div class="comparison-summary" id="comparison-summary">
+        <div class="summary-stat">
+          <span class="summary-delta" id="delta-score">—</span>
+          <span class="summary-label">Score Boost</span>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-delta" id="delta-co2">—</span>
+          <span class="summary-label">CO₂ Saved</span>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-delta" id="delta-size">—</span>
+          <span class="summary-label">Size Reduced</span>
+        </div>
+      </div>
+
+      <div class="comparison-cta-row">
+        <button class="cta-secondary" onclick="switchScreen('dashboard')">← Dashboard</button>
+        <button class="cta-primary" onclick="goHome()">🌱 New Audit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HIDDEN PRINT REPORT ===== -->
+  <div id="print-report">
+    <div class="pr-header">
+      <div class="pr-brand">🌿 Carbnr AI Report</div>
+      <div class="pr-date" id="pr-date"></div>
+    </div>
+    <div class="pr-url" id="pr-url"></div>
+    <div class="pr-section-title">Overall Metrics</div>
+    <div class="pr-score-row">
+      <div class="pr-stat-box"><span class="pr-stat-val" id="pr-score">—</span><span class="pr-stat-label">Green Score</span></div>
+      <div class="pr-stat-box"><span class="pr-stat-val" id="pr-co2">—</span><span class="pr-stat-label">CO₂ / Visit</span></div>
+      <div class="pr-stat-box"><span class="pr-stat-val" id="pr-yearly">—</span><span class="pr-stat-label">Yearly CO₂ (est.)</span></div>
+    </div>
+    <div class="pr-section-title">AI Recommendations</div>
+    <div id="pr-recs"></div>
+    <div class="pr-section-title">Before vs After Comparison</div>
+    <div class="pr-cmp-grid">
+      <div class="pr-cmp-col before">
+        <div class="pr-cmp-col-title">Current</div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Green Score</span><span class="pr-cmp-val" id="pr-cmp-before-score">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">CO₂ / Visit</span><span class="pr-cmp-val" id="pr-cmp-before-co2">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Page Size</span><span class="pr-cmp-val" id="pr-cmp-before-size">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Requests</span><span class="pr-cmp-val" id="pr-cmp-before-req">—</span></div>
+      </div>
+      <div class="pr-cmp-col after">
+        <div class="pr-cmp-col-title">✦ Optimized (AI Est.)</div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Green Score</span><span class="pr-cmp-val green" id="pr-cmp-after-score">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">CO₂ / Visit</span><span class="pr-cmp-val green" id="pr-cmp-after-co2">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Page Size</span><span class="pr-cmp-val green" id="pr-cmp-after-size">—</span></div>
+        <div class="pr-cmp-row"><span class="pr-cmp-lbl">Requests</span><span class="pr-cmp-val green" id="pr-cmp-after-req">—</span></div>
+      </div>
+    </div>
+    <div class="pr-footer">Generated by Carbnr AI • Making the web sustainable, one site at a time.</div>
+  </div>
+
+  <script>
+    /* ========================================
+       DOM REFERENCES
+       ======================================== */
+    const urlInput    = document.getElementById('url-input');
+    const auditBtn    = document.getElementById('audit-btn');
+    const inputError  = document.getElementById('input-error');
+    const backBtn     = document.getElementById('back-btn');
+
+    const screens = {
+      landing:    document.getElementById('screen-landing'),
+      loading:    document.getElementById('screen-loading'),
+      dashboard:  document.getElementById('screen-dashboard'),
+      comparison: document.getElementById('screen-comparison'),
+      'vs-compare': document.getElementById('screen-vs-compare'),
+    };
+
+    /* ========================================
+       STATE TRACKING
+       ======================================== */
+    let currentAuditData = null;
+    let simulatedData    = null;
+    let currentScreen    = 'landing';
+
+    /* ========================================
+       SCREEN MANAGEMENT
+       ======================================== */
+    function switchScreen(name) {
+      // Deactivate all screens
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+
+      // Clean up loading screen states if leaving loading
+      if (currentScreen === 'loading' && name !== 'loading') {
+        const loadScreen = screens.loading;
+        loadScreen.classList.remove('state-healthy', 'state-unhealthy');
+      }
+
+      // Activate the requested screen
+      currentScreen = name;
+      requestAnimationFrame(() => {
+        screens[name].classList.add('active');
+      });
+
+      // Update nav
+      updateNav(name);
+    }
+
+    function updateNav(name) {
+      const navActions = document.getElementById('nav-actions');
+      const topNav = document.getElementById('top-nav');
+
+      if (name === 'loading') {
+        topNav.style.opacity = '0';
+        topNav.style.pointerEvents = 'none';
+      } else {
+        topNav.style.opacity = '1';
+        topNav.style.pointerEvents = '';
+      }
+
+      if (name === 'dashboard') {
+        navActions.innerHTML = '<button class="nav-btn" onclick="goHome()">New Audit</button>';
+      } else if (name === 'comparison') {
+        navActions.innerHTML = '<button class="nav-btn" onclick="switchScreen(\'dashboard\')">Dashboard</button><button class="nav-btn" onclick="goHome()">New Audit</button>';
+      } else {
+        navActions.innerHTML = '';
+      }
+    }
+
+    function toggleScoreBreakdown() {
+      const box = document.getElementById('score-breakdown-box');
+      const btn = document.querySelector('.score-breakdown-toggle');
+      if(box && btn) {
+        box.classList.toggle('open');
+        btn.classList.toggle('active');
+      }
+    }
+
+    function toggleCo2Breakdown() {
+      const box = document.getElementById('co2-breakdown-box');
+      const btn = document.querySelector('.co2-breakdown-toggle');
+      if(box && btn) {
+        box.classList.toggle('open');
+        btn.classList.toggle('active');
+      }
+    }
+
+    function goHome() {
+      // Reset ring animation
+      const ring = document.getElementById('score-ring');
+      ring.style.transition = 'none';
+      ring.style.strokeDashoffset = 502.65;
+      void ring.offsetHeight;
+      ring.style.transition = '';
+
+      // Clean loading state
+      const loadScreen = screens.loading;
+      loadScreen.classList.remove('tree-healthy', 'tree-medium', 'tree-dead');
+
+      // Reset button state
+      auditBtn.disabled = false;
+      const fixBtn = document.getElementById('fix-btn');
+      fixBtn.disabled = false;
+      fixBtn.innerHTML = '✨ Get Suggestions from Carbnr';
+      fixBtn.style.background = '';
+      fixBtn.onclick = getSuggestionsFromCarbnr;
+
+      // Hide recs container
+      document.getElementById('ai-recs-container').style.display = 'none';
+      document.getElementById('ai-recs-list').innerHTML = '';
+      document.getElementById('mini-compare').classList.remove('visible', 'stage-visible');
+      document.getElementById('download-btn').style.display = 'none';
+      document.getElementById('gen-btn').style.display = 'none';
+      setScoreTheme('var(--primary)');
+
+      // Reset modes
+      document.getElementById('topbar-modes').style.display = 'none';
+      document.getElementById('preview-banner').classList.remove('visible');
+      document.getElementById('offset-panel').classList.remove('visible');
+      document.getElementById('btn-preview-mode').classList.remove('active-preview');
+      previewModeActive = false;
+      offsetModeActive = false;
+
+      currentAuditData = null;
+      simulatedData = null;
+
+      switchScreen('landing');
+    }
+
+    /* ========================================
+       VALIDATION
+       ======================================== */
+    function normalizeUrl(raw) {
+      let url = raw.trim();
+      if (!url) return null;
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      try {
+        const parsed = new URL(url);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+        return parsed.toString();
+      } catch {
+        return null;
+      }
+    }
+
+    function safeNumber(value, fallback = 0) {
+      const num = Number(value);
+      return Number.isFinite(num) ? num : fallback;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function formatBytes(bytes) {
+      const safeBytes = Math.max(0, safeNumber(bytes));
+      return safeBytes >= 1024 * 1024
+        ? `${(safeBytes / (1024 * 1024)).toFixed(2)} MB`
+        : `${(safeBytes / 1024).toFixed(0)} KB`;
+    }
+
+    function setScoreTheme(color) {
+      document.documentElement.style.setProperty('--score-color', color);
+      const soft = color === 'var(--grade-f)' ? 'rgba(198, 40, 40, 0.12)' :
+        color === 'var(--grade-d)' ? 'rgba(239, 108, 0, 0.12)' :
+        color === 'var(--grade-c)' ? 'rgba(249, 168, 37, 0.14)' :
+        'rgba(46, 125, 50, 0.12)';
+      document.documentElement.style.setProperty('--score-soft', soft);
+    }
+
+    function sanitizeRecommendations(recs) {
+      if (!Array.isArray(recs)) return [];
+      return recs.slice(0, 3).map((rec, index) => {
+        const severity = ['high', 'medium', 'low'].includes((rec?.severity || '').toLowerCase())
+          ? rec.severity.toLowerCase()
+          : index === 0 ? 'high' : index === 1 ? 'medium' : 'low';
+        return {
+          title: rec?.title || 'Optimization Opportunity',
+          severity,
+          description: rec?.description || 'This page can likely reduce transfer weight and improve carbon efficiency.',
+          fix: rec?.fix || 'Prioritize smaller assets, defer non-critical scripts, and cache static resources.',
+          estimated_co2_saving: safeNumber(rec?.estimated_co2_saving, 0).toFixed(2)
+        };
+      });
+    }
+
+    function getFallbackRecommendations(perfScore, totalBytes, requestCount) {
+      const sizeMb = (Math.max(0, safeNumber(totalBytes)) / (1024 * 1024)).toFixed(2);
+      return [
+        {
+          title: 'Compress and lazy-load images',
+          severity: totalBytes > 1.5 * 1024 * 1024 ? 'high' : 'medium',
+          description: `This page transfers about ${sizeMb} MB, and images are usually the heaviest contributor.`,
+          fix: 'Convert large JPG/PNG assets to WebP or AVIF and lazy-load below-the-fold media.',
+          estimated_co2_saving: (calcCO2(totalBytes) * 0.28).toFixed(2)
+        },
+        {
+          title: 'Reduce script cost',
+          severity: requestCount > 80 ? 'high' : 'medium',
+          description: `${requestCount} requests suggests JavaScript and third-party files may be competing for bandwidth.`,
+          fix: 'Defer non-critical scripts, remove unused bundles, and delay analytics until after render.',
+          estimated_co2_saving: (calcCO2(totalBytes) * 0.18).toFixed(2)
+        },
+        {
+          title: 'Improve caching and delivery',
+          severity: perfScore < 70 ? 'medium' : 'low',
+          description: `A ${perfScore}% performance score leaves room for repeat-visit savings and faster rendering.`,
+          fix: 'Serve static assets with long-lived cache headers and optimize your critical rendering path.',
+          estimated_co2_saving: (calcCO2(totalBytes) * 0.12).toFixed(2)
+        }
+      ];
+    }
+
+    function extractRequestCountFromAudits(lighthouseResult) {
+      const directCount = safeNumber(lighthouseResult?.audits?.['network-requests']?.details?.items?.length, 0);
+      if (directCount > 0) return directCount;
+
+      const summaryItems = lighthouseResult?.audits?.['resource-summary']?.details?.items;
+      if (Array.isArray(summaryItems)) {
+        const total = summaryItems.reduce((sum, item) => sum + safeNumber(item?.requestCount, 0), 0);
+        if (total > 0) return total;
+      }
+
+      return 0;
+    }
+
+    function parsePageSpeedAudit(json, requestedUrl) {
+      const lighthouseResult = json?.lighthouseResult;
+      const finalUrl = lighthouseResult?.finalDisplayedUrl || lighthouseResult?.finalUrl || json?.id || '';
+      const perfRaw = lighthouseResult?.categories?.performance?.score;
+      const perfScore = Math.round(safeNumber(perfRaw, -1) * 100);
+      const totalBytes = safeNumber(lighthouseResult?.audits?.['total-byte-weight']?.numericValue, 0);
+      const requestCount = extractRequestCountFromAudits(lighthouseResult);
+
+      const hasLighthouse = !!lighthouseResult;
+      const hasFetchTime = !!lighthouseResult?.fetchTime;
+      const hasRequestedUrl = typeof finalUrl === 'string' && finalUrl.length > 0;
+      const sameHost = hasRequestedUrl && (() => {
+        try {
+          return new URL(finalUrl).hostname === new URL(requestedUrl).hostname;
+        } catch {
+          return false;
+        }
+      })();
+
+      const validPerf = perfScore >= 0 && perfScore <= 100;
+      const validBytes = totalBytes > 0;
+      const validRequests = requestCount > 0;
+
+      if (!hasLighthouse || !hasFetchTime || !hasRequestedUrl || !sameHost || !validPerf || !validBytes || !validRequests) {
+        return null;
+      }
+
+      return { perfScore, totalBytes, requestCount };
+    }
+
+    function showError(msg) {
+      inputError.textContent = msg;
+      inputError.classList.add('visible');
+    }
+
+    function clearError() {
+      inputError.textContent = '';
+      inputError.classList.remove('visible');
+    }
+
+    /* ========================================
+       LOADING SCREEN MANAGEMENT
+       ======================================== */
+    function showLoading() {
+      const loadScreen = screens.loading;
+      loadScreen.classList.remove('tree-healthy', 'tree-medium', 'tree-dead');
+
+      // Reset cinema msg
+      document.getElementById('cinema-msg').textContent = 'Analyzing website impact...';
+      document.getElementById('cinema-sub').textContent = 'Calculating sustainability metrics...';
+      const phaseEl = document.getElementById('loading-phase');
+      if (phaseEl) phaseEl.textContent = '';
+
+      // Phased loading messages have been simplified based on user preference to keep static
+      // Keeping timeout to wait for fake delay before switching so the user can see orbit
+
+      // Restart tree SVG animations by re-cloning
+      const stageEl = loadScreen.querySelector('.cinema-stage');
+      if (stageEl) {
+        const clone = stageEl.cloneNode(true);
+        stageEl.parentNode.replaceChild(clone, stageEl);
+      }
+
+      // Reset story sequence states
+      ['story-step-1', 'story-step-2', 'story-step-4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('story-reveal');
+      });
+
+      // Reset score breakdown
+      const breakdownBox = document.getElementById('score-breakdown-box');
+      const breakdownToggle = document.querySelector('.score-breakdown-toggle');
+      if(breakdownBox) breakdownBox.classList.remove('open');
+      if(breakdownToggle) breakdownToggle.classList.remove('active');
+      document.getElementById('breakdown-perf').style.width = '0%';
+      document.getElementById('breakdown-size').style.width = '0%';
+      document.getElementById('breakdown-req').style.width = '0%';
+
+      // Reset co2 breakdown
+      const co2Box = document.getElementById('co2-breakdown-box');
+      const co2Toggle = document.querySelector('.co2-breakdown-toggle');
+      if(co2Box) co2Box.classList.remove('open');
+      if(co2Toggle) co2Toggle.classList.remove('active');
+      document.getElementById('cause-bar-img').style.width = '0%';
+      document.getElementById('cause-bar-js').style.width = '0%';
+      document.getElementById('cause-bar-other').style.width = '0%';
+
+      switchScreen('loading');
+    }
+
+    /* ========================================
+       SCORING FUNCTIONS
+       ======================================== */
+    function calcSizeScore(bytes) {
+      const kb = safeNumber(bytes) / 1024;
+      if (kb < 500)   return 100;
+      if (kb < 1024)  return 80;
+      if (kb < 2048)  return 60;
+      if (kb < 3072)  return 40;
+      return 20;
+    }
+
+    function calcRequestScore(count) {
+      count = safeNumber(count);
+      if (count < 50)  return 100;
+      if (count < 100) return 70;
+      if (count < 150) return 50;
+      return 30;
+    }
+
+    function calcGreenScore(perfScore, sizeScore, requestScore) {
+      return clamp(Math.round(0.5 * safeNumber(perfScore) + 0.3 * safeNumber(sizeScore) + 0.2 * safeNumber(requestScore)), 0, 100);
+    }
+
+    function calcCO2(bytes) {
+      return Math.max(0, (safeNumber(bytes) / Math.pow(1024, 3)) * 0.81 * 442);
+    }
+
+    function getGrade(score) {
+      if (score >= 80) return 'A';
+      if (score >= 60) return 'B';
+      if (score >= 40) return 'C';
+      if (score >= 20) return 'D';
+      return 'F';
+    }
+
+    function getGradeColor(grade) {
+      const map = {
+        A: 'var(--grade-a)',
+        B: 'var(--grade-b)',
+        C: 'var(--grade-c)',
+        D: 'var(--grade-d)',
+        F: 'var(--grade-f)'
+      };
+      return map[grade] || 'var(--grade-a)';
+    }
+
+    /* ========================================
+       ANIMATED COUNT-UP
+       ======================================== */
+    function animateValue(el, start, end, duration, decimals = 0, suffix = '', prefix = '') {
+      if (!el) return;
+      start = safeNumber(start);
+      end = safeNumber(end);
+      if (!Number.isFinite(start) || !Number.isFinite(end)) {
+        el.textContent = prefix + safeNumber(end).toFixed(decimals) + suffix;
+        return;
+      }
+      const startTime = performance.now();
+      function step(timestamp) {
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = start + (end - start) * eased;
+        el.textContent = prefix + current.toFixed(decimals) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ========================================
+       RENDER RESULTS
+       ======================================== */
+    function renderDashboard(data) {
+      const perfScore = clamp(safeNumber(data?.perfScore, 0), 0, 100);
+      const totalBytes = Math.max(0, safeNumber(data?.totalBytes, 0));
+      const requestCount = Math.max(0, safeNumber(data?.requestCount, 0));
+      currentAuditData = { perfScore, totalBytes, requestCount };
+
+      const sizeScore    = calcSizeScore(totalBytes);
+      const reqScore     = calcRequestScore(requestCount);
+      const greenScore   = calcGreenScore(perfScore, sizeScore, reqScore);
+      const co2          = calcCO2(totalBytes);
+      const grade        = getGrade(greenScore);
+      const gradeColor   = getGradeColor(grade);
+
+      const monthlyVisits = 10000;
+      const yearlyCO2 = (co2 * monthlyVisits * 12) / 1000;
+
+      const loadScreen = screens.loading;
+      const msgEl    = document.getElementById('cinema-msg');
+      const subEl    = document.getElementById('cinema-sub');
+
+      // Apply tree visual state based on score
+      if (greenScore >= 70) {
+        loadScreen.classList.add('tree-healthy');
+      } else if (greenScore >= 40) {
+        loadScreen.classList.add('tree-medium');
+      } else {
+        loadScreen.classList.add('tree-dead');
+      }
+
+      // Let the emotional scene play, then fade to dashboard
+      setTimeout(() => {
+        switchScreen('dashboard');
+        runStagedEntrance();
+        document.getElementById('topbar-modes').style.display = 'flex';
+
+        /* --- Carbon Rating Hero --- */
+        const auditedUrl = urlInput.value || 'Demo Mode';
+        document.getElementById('hero-url').textContent = `Website carbon results for: ${auditedUrl}`;
+        document.getElementById('dash-url-value').textContent = auditedUrl;
+        
+        const badge = document.getElementById('hero-badge');
+        badge.textContent = grade;
+        const rawGradeColor = { A: '#2E7D32', B: '#558B2F', C: '#F9A825', D: '#EF6C00', F: '#C62828' }[grade] || '#2E7D32';
+        badge.style.background = rawGradeColor;
+
+        const sentiments = {
+          A: `Excellent! This web page achieves a carbon rating of ${grade}`,
+          B: `Nice work! This web page achieves a carbon rating of ${grade}`,
+          C: `Not bad — this web page achieves a carbon rating of ${grade}`,
+          D: `Room to improve — this web page achieves a carbon rating of ${grade}`,
+          F: `Oh no! This web page achieves a carbon rating of ${grade}`,
+        };
+        document.getElementById('hero-headline').textContent = sentiments[grade] || sentiments.C;
+
+        // Percentile: higher score = cleaner than more sites
+        const percentile = Math.min(99, Math.max(1, Math.round(greenScore * 0.95 + 3)));
+        const cleanerOrDirtier = greenScore >= 50 ? 'cleaner' : 'dirtier';
+        document.getElementById('hero-percentile').innerHTML = `This is ${cleanerOrDirtier} than <strong>${percentile}%</strong> of all web pages globally`;
+
+        // Rating scale marker position: A+ = left, F = right
+        const markerPositions = { A: '10%', B: '28%', C: '44%', D: '60%', F: '85%' };
+        const marker = document.getElementById('hero-marker');
+        marker.classList.remove('visible');
+        marker.style.left = markerPositions[grade] || '50%';
+        setTimeout(() => marker.classList.add('visible'), 400);
+
+        // Date
+        document.getElementById('hero-date').textContent = `Last tested on ${new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        /* --- Score Ring --- */
+        const ring          = document.getElementById('score-ring');
+        const circumference = 2 * Math.PI * 80;
+        const offset        = circumference - (greenScore / 100) * circumference;
+
+        requestAnimationFrame(() => {
+          setScoreTheme(gradeColor);
+          ring.style.stroke = gradeColor;
+          ring.style.strokeDashoffset = offset;
+        });
+
+        const scoreNumEl = document.getElementById('score-number');
+        const gradeEl    = document.getElementById('score-grade');
+        scoreNumEl.style.color = gradeColor;
+        gradeEl.textContent = `Grade ${grade}`;
+        animateValue(scoreNumEl, 0, greenScore, 1800);
+
+        setTimeout(() => {
+          document.getElementById('breakdown-perf').style.width = `${perfScore}%`;
+          document.getElementById('breakdown-size').style.width = `${sizeScore}%`;
+          document.getElementById('breakdown-req').style.width = `${reqScore}%`;
+        }, 500);
+
+        /* --- CO2 & Yearly Impact --- */
+        const co2NumEl = document.getElementById('co2-number');
+        const co2YearlyEl = document.getElementById('co2-yearly');
+        
+        animateValue(co2NumEl, 0, co2, 2000, 2);
+        animateValue(co2YearlyEl, 0, yearlyCO2, 2200, 1, ' kg CO₂');
+
+        // Reveal the impact story sequentially
+        const step1 = document.getElementById('story-step-1');
+        const step2 = document.getElementById('story-step-2');
+        const step4 = document.getElementById('story-step-4');
+
+        step1.classList.add('story-reveal');
+
+        setTimeout(() => {
+          step2.classList.add('story-reveal');
+        }, 800);
+
+        // Generate believable consistent footprint causes based on bytes
+        const seed = totalBytes % 100;
+        let imgPct = 50; 
+        let jsPct = 30;
+
+        if (seed < 33) {
+          imgPct += 15;
+          jsPct -= 10;
+        } else if (seed < 66) {
+          imgPct -= 10;
+          jsPct += 5;
+        }
+        const otherPct = 100 - imgPct - jsPct;
+
+        document.getElementById('cause-img-pct').textContent = `${imgPct}%`;
+        document.getElementById('cause-js-pct').textContent = `${jsPct}%`;
+        document.getElementById('cause-other-pct').textContent = `${otherPct}%`;
+
+        setTimeout(() => {
+          step4.classList.add('story-reveal');
+          // Fill layout footprint bars upon reveal
+          document.getElementById('cause-bar-img').style.width = `${imgPct}%`;
+          document.getElementById('cause-bar-js').style.width = `${jsPct}%`;
+          document.getElementById('cause-bar-other').style.width = `${otherPct}%`;
+        }, 1600);
+
+        /* --- Metrics Summary --- */
+        const sizeKB   = (totalBytes / 1024).toFixed(0);
+        const sizeMB   = (totalBytes / (1024 * 1024)).toFixed(2);
+        const sizeDisp = totalBytes > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+
+        document.getElementById('metric-size').textContent = sizeDisp;
+        document.getElementById('metric-size-detail').textContent = `Weight Score: ${sizeScore}/100`;
+
+        animateValue(document.getElementById('metric-requests'), 0, requestCount, 1600);
+        document.getElementById('metric-requests-detail').textContent = `Request Score: ${reqScore}/100`;
+
+        animateValue(document.getElementById('metric-perf'), 0, perfScore, 1600, 0);
+
+        /* --- Efficiency Graphs --- */
+        const updateEff = (id, score) => {
+          const bar = document.getElementById(`eff-bar-${id}`);
+          const val = document.getElementById(`eff-val-${id}`);
+          if (!bar || !val) return;
+          
+          setTimeout(() => {
+            bar.style.width = `${score}%`;
+            bar.style.background = getGradeColor(getGrade(score));
+            animateValue(val, 0, score, 1500, 0, '%');
+          }, 400);
+        };
+
+        updateEff('perf', perfScore);
+        updateEff('size', sizeScore);
+        updateEff('req', reqScore);
+
+        /* --- Impact Visualization --- */
+        const teaCups = Math.round(yearlyCO2 / 0.015);     // ~15g CO2 per cup of tea
+        const phoneCharges = Math.round(yearlyCO2 * 122);  // 1kg CO2 ≈ 122 smartphone charges
+        const treesNeeded = Math.max(1, Math.round(yearlyCO2 / 21)); // 1 tree absorbs ~21kg CO2/yr
+        const evKm = Math.round(yearlyCO2 / 0.05);          // ~50g CO2 per EV km
+
+        const impactCards = [
+          { id: 'impact-tea',   valId: 'impact-tea-val',   value: teaCups,      delay: 1200 },
+          { id: 'impact-phone', valId: 'impact-phone-val', value: phoneCharges, delay: 1400 },
+          { id: 'impact-tree',  valId: 'impact-tree-val',  value: treesNeeded,  delay: 1600 },
+          { id: 'impact-ev',    valId: 'impact-ev-val',    value: evKm,         delay: 1800 },
+        ];
+
+        impactCards.forEach(c => {
+          const card = document.getElementById(c.id);
+          const valEl = document.getElementById(c.valId);
+          if (card) card.classList.remove('reveal');
+          setTimeout(() => {
+            if (card) card.classList.add('reveal');
+            if (valEl) animateValue(valEl, 0, c.value, 1400, 0);
+          }, c.delay);
+        });
+      }, 3000);
+    }
+
+    /* ========================================
+       GEMINI AI RECOMMENDATIONS
+       ======================================== */
+    async function getAIRecommendations(perfScore, totalBytes, requestCount) {
+      const apiKey = window.ENV?.GOOGLE_API_KEY || 'YOUR_API_KEY_HERE'; 
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const promptText = `You are a web performance and sustainability expert.
+Given:
+- Performance score: ${perfScore}
+- Page size: ${(totalBytes / 1024).toFixed(1)} KB
+- Requests: ${requestCount}
+
+Return EXACTLY 3 recommendations in JSON.
+Each must include:
+- title
+- severity (high, medium, low)
+- description (specific to numbers)
+- fix (clear actionable step)
+- estimated_co2_saving (in grams)
+
+Only return JSON.`;
+
+      try {
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch from Gemini API');
+        const data = await response.json();
+        
+        let recsText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!recsText) throw new Error('Empty AI response');
+        if (recsText.startsWith('```json')) {
+            recsText = recsText.replace(/```json/g, '').replace(/```/g, '').trim();
+        }
+        return sanitizeRecommendations(JSON.parse(recsText));
+      } catch (err) {
+        console.error('Gemini API Error:', err);
+        return getFallbackRecommendations(perfScore, totalBytes, requestCount);
+      }
+    }
+
+    /* ========================================
+       FETCH FROM PAGESPEED API
+       ======================================== */
+    async function fetchAuditData(url) {
+      const apiKey = window.ENV?.GOOGLE_API_KEY || 'YOUR_API_KEY_HERE';
+      const apiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(url)}&strategy=mobile&key=${apiKey}`;
+
+      try {
+        const res  = await fetch(apiUrl);
+        if (!res.ok) throw new Error(`API responded ${res.status}`);
+        const json = await res.json();
+        const parsed = parsePageSpeedAudit(json, url);
+        if (!parsed) throw new Error('PageSpeed returned incomplete or mismatched audit data');
+        return parsed;
+
+      } catch (err) {
+        console.warn('PageSpeed API failed, using demo data:', err.message);
+        return getDemoData();
+      }
+    }
+
+    /* ========================================
+       DEMO FALLBACK DATA
+       ======================================== */
+    function getDemoData() {
+      return new Promise(resolve => {
+        setTimeout(() => {
+          resolve({
+            perfScore: Math.floor(Math.random() * 30 + 55),
+            totalBytes: Math.floor(Math.random() * 1500000 + 300000),
+            requestCount: Math.floor(Math.random() * 80 + 25),
+          });
+        }, 1500);
+      });
+    }
+
+    /* ========================================
+       LIVE CARBON TICKER
+       ======================================== */
+    let globalCarbonKg = 0;
+    // The internet produces ~50,735 kg of CO2 per second.
+    // That's roughly 2536.75 kg per 50ms interval.
+    setInterval(() => {
+       globalCarbonKg += 2536.75;
+       const valEl = document.getElementById('ticker-val');
+       if(valEl) valEl.textContent = Math.floor(globalCarbonKg).toLocaleString();
+    }, 50);
+
+    /* ========================================
+       MAIN AUDIT HANDLER
+       ======================================== */
+    async function runAudit() {
+      clearError();
+      const url = normalizeUrl(urlInput.value);
+      const url2Input = document.getElementById('compare-url-input');
+      const url2 = url2Input ? normalizeUrl(url2Input.value) : null;
+
+      if (!url) {
+        showError('Please enter a valid website address');
+        urlInput.focus();
+        return;
+      }
+
+      auditBtn.disabled = true;
+      showLoading();
+
+      try {
+        if (url2) {
+          // Compare Mode
+          const [data1, data2] = await Promise.all([fetchAuditData(url), fetchAuditData(url2)]);
+          renderVsCompare(url, data1, url2, data2);
+        } else {
+          // Standard Single Audit
+          const data = await fetchAuditData(url);
+          renderDashboard(data);
+        }
+      } finally {
+        auditBtn.disabled = false;
+      }
+    }
+
+    let vsStoredData1 = null;
+    let vsStoredData2 = null;
+
+    function renderVsCompare(u1, d1, u2, d2) {
+      vsStoredData1 = d1;
+      vsStoredData2 = d2;
+      
+      // Inject URLs into the data objects for Dashboard title usage if needed
+      if(vsStoredData1) vsStoredData1.url = u1;
+      if(vsStoredData2) vsStoredData2.url = u2;
+
+      setTimeout(() => {
+         switchScreen('vs-compare');
+         
+         const fillCol = (idx, urlStr, data) => {
+            document.getElementById(`vs-url-${idx}`).textContent = urlStr || 'Demo Site';
+            const sizeScore = calcSizeScore(data.totalBytes);
+            const reqScore = calcRequestScore(data.requestCount);
+            const gScore = calcGreenScore(data.perfScore, sizeScore, reqScore);
+            const co2 = calcCO2(data.totalBytes);
+            const grade = getGrade(gScore);
+            
+            document.getElementById(`vs-grade-${idx}`).textContent = grade;
+            document.getElementById(`vs-grade-${idx}`).style.color = getGradeColor(grade);
+            document.getElementById(`vs-green-${idx}`).textContent = gScore;
+            document.getElementById(`vs-co2-${idx}`).textContent = co2.toFixed(3) + 'g';
+            document.getElementById(`vs-size-${idx}`).textContent = formatBytes(data.totalBytes);
+            
+            return gScore;
+         };
+
+         const s1 = fillCol(1, u1, d1);
+         const s2 = fillCol(2, u2, d2);
+         
+         const c1 = document.getElementById('vs-card-1');
+         const c2 = document.getElementById('vs-card-2');
+         c1.classList.remove('winner');
+         c2.classList.remove('winner');
+         
+         if (s1 > s2) c1.classList.add('winner');
+         else if (s2 > s1) c2.classList.add('winner');
+
+      }, 3500); // Wait for tree animation
+    }
+
+    function viewSiteDashboard(idx) {
+       const dataToRender = (idx === 1) ? vsStoredData1 : vsStoredData2;
+       if (!dataToRender) return;
+       // Mock the url input so the dashboard header is right
+       if (dataToRender.url) {
+           document.getElementById('url-input').value = dataToRender.url;
+       }
+       renderDashboard(dataToRender);
+    }
+
+    /* ========================================
+       GET SUGGESTIONS & NAVIGATE TO COMPARISON
+       ======================================== */
+    function openCodeModal() {
+      document.getElementById('code-modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCodeModal(e) {
+      // Close only if clicking the overlay itself (not the modal card)
+      if (e && e.target !== document.getElementById('code-modal-overlay')) return;
+      document.getElementById('code-modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function downloadReport() {
+      if (!currentAuditData) return;
+
+      const { perfScore, totalBytes, requestCount } = currentAuditData;
+      const co2 = calcCO2(totalBytes);
+      const yearlyCO2 = (co2 * 10000 * 12) / 1000;
+      const sizeScore  = calcSizeScore(totalBytes);
+      const reqScore   = calcRequestScore(requestCount);
+      const greenScore = calcGreenScore(perfScore, sizeScore, reqScore);
+      const grade      = getGrade(greenScore);
+
+      // Populate header fields
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('pr-date', new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' }));
+      setTxt('pr-url', `Audit URL: ${normalizeUrl(urlInput.value) || 'Demo Mode'}`);
+      setTxt('pr-score', `${greenScore} (${grade})`);
+      setTxt('pr-co2', `${co2.toFixed(2)}g`);
+      setTxt('pr-yearly', `${yearlyCO2.toFixed(1)} kg`);
+
+      window.print();
+    }
+
+    /* ========================================
+       STAGED ANIMATION SEQUENCE
+       ======================================== */
+    function runStagedEntrance() {
+      const items = document.querySelectorAll('.stage-entry');
+      items.forEach((item, i) => {
+        item.classList.remove('stage-visible');
+        setTimeout(() => {
+          item.classList.add('stage-visible');
+          
+          if (item.id === 'stage-impact') {
+             const cards = item.querySelectorAll('.impact-card');
+             cards.forEach(c => c.classList.remove('visible'));
+             setTimeout(() => {
+               cards.forEach(c => c.classList.add('visible'));
+             }, 100);
+          }
+          
+          if (item.id === 'mini-compare') {
+             if (simulatedData) triggerMiniCompareAnimation();
+          }
+        }, i * 100);
+      });
+      
+      setTimeout(() => {
+         triggerAiRecsStagger();
+      }, 500);
+
+      const why = document.getElementById('why-matters');
+      if (why) {
+        why.classList.remove('visible');
+        setTimeout(() => why.classList.add('visible'), 2000);
+      }
+    }
+    
+    function triggerAiRecsStagger() {
+       const recCards = document.querySelectorAll('.ai-rec-card');
+       recCards.forEach((card, ix) => {
+          card.classList.remove('visible');
+          setTimeout(() => {
+             card.classList.add('visible');
+          }, ix * 100); 
+       });
+    }
+
+    let hasAnimatedMiniCompare = false;
+    function triggerMiniCompareAnimation() {
+       if(hasAnimatedMiniCompare) return;
+       hasAnimatedMiniCompare = true;
+       const sd = simulatedData;
+       animateValue(document.getElementById('mini-before-score'), 0, sd.oldPerf, 1200);
+       animateValue(document.getElementById('mini-before-co2'), 0, sd.oldCO2, 1200, 2);
+       document.getElementById('mini-before-size').textContent = formatBytes(sd.oldBytes);
+       animateValue(document.getElementById('mini-before-req'), 0, sd.oldReqs, 1200);
+
+       animateValue(document.getElementById('mini-after-score'), 0, sd.newGreenScore, 1200, 0, '', '↑ ');
+       animateValue(document.getElementById('mini-after-co2'), 0, sd.newCO2, 1200, 2, '', '↑ ');
+       document.getElementById('mini-after-size').textContent = '↑ ' + formatBytes(sd.newBytes);
+       animateValue(document.getElementById('mini-after-req'), 0, sd.newReqs, 1200, 0, '', '↑ ');
+    }
+
+    /* ========================================
+       COPY AUDIT URL
+       ======================================== */
+    function copyAuditUrl() {
+      const url = urlInput.value || window.location.href;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copy-url-btn');
+        btn.classList.add('copied');
+        btn.innerHTML = 'Copied! ✓';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `Copy URL <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+        }, 2000);
+      }).catch(() => {
+        prompt('Copy this URL:', url);
+      });
+    }
+
+    /* ========================================
+       OPTIMIZED PREVIEW MODE
+       ======================================== */
+    let previewModeActive = false;
+    let _origValues = null;
+
+    function togglePreviewMode() {
+      if (!simulatedData) {
+        alert('Please get AI suggestions first to unlock Optimized Preview.');
+        return;
+      }
+      previewModeActive = !previewModeActive;
+      const btn = document.getElementById('btn-preview-mode');
+      const banner = document.getElementById('preview-banner');
+
+      btn.classList.toggle('active-preview', previewModeActive);
+      banner.classList.toggle('visible', previewModeActive);
+
+      const { oldBytes, oldPerf, oldReqs, newBytes, newReqs, newPerf, newGreenScore, newCO2, newGrade, newGradeColor } = simulatedData;
+
+      if (previewModeActive) {
+        // Save original values
+        _origValues = {
+          scoreNum: parseInt(document.getElementById('score-number').textContent) || 0,
+          scoreColor: document.getElementById('score-number').style.color,
+          gradeText: document.getElementById('score-grade').textContent,
+          co2Num: parseFloat(document.getElementById('co2-number').textContent) || 0,
+          reqCount: parseInt(document.getElementById('metric-requests').textContent) || oldReqs,
+          perf: parseInt(document.getElementById('metric-perf').textContent) || oldPerf
+        };
+
+        // Animate to new values
+        animateValue(document.getElementById('score-number'), _origValues.scoreNum, newGreenScore, 1000);
+        document.getElementById('score-number').style.color = newGradeColor;
+        document.getElementById('score-grade').textContent = `Grade ${newGrade}`;
+        setScoreTheme(newGradeColor);
+        
+        document.getElementById('metric-size').textContent = formatBytes(newBytes);
+        
+        animateValue(document.getElementById('metric-requests'), _origValues.reqCount, newReqs, 1000);
+        animateValue(document.getElementById('metric-perf'), _origValues.perf, newPerf, 1000, 0);
+        animateValue(document.getElementById('co2-number'), _origValues.co2Num, newCO2, 1000, 2);
+
+        const newYearly = (newCO2 * 10000 * 12) / 1000;
+        animateValue(document.getElementById('co2-yearly'), parseFloat(document.getElementById('co2-yearly').textContent) || 0, newYearly, 1000, 1, ' kg CO₂');
+
+        const ring = document.getElementById('score-ring');
+        const circ = 2 * Math.PI * 80;
+        ring.style.stroke = newGradeColor;
+        ring.style.strokeDashoffset = circ - (newGreenScore / 100) * circ;
+      } else {
+        // Restore originals
+        animateValue(document.getElementById('score-number'), newGreenScore, _origValues.scoreNum, 800);
+        document.getElementById('score-number').style.color = _origValues.scoreColor;
+        document.getElementById('score-grade').textContent = _origValues.gradeText;
+        setScoreTheme(_origValues.scoreColor || 'var(--primary)');
+
+        document.getElementById('metric-size').textContent = formatBytes(oldBytes);
+
+        animateValue(document.getElementById('metric-perf'), newPerf, oldPerf, 800, 0);
+        animateValue(document.getElementById('metric-requests'), newReqs, oldReqs, 800, 0);
+        animateValue(document.getElementById('co2-number'), newCO2, _origValues.co2Num, 800, 2);
+
+        const oldYearly = (_origValues.co2Num * 10000 * 12) / 1000;
+        animateValue(document.getElementById('co2-yearly'), parseFloat(document.getElementById('co2-yearly').textContent) || 0, oldYearly, 800, 1, ' kg CO₂');
+
+        const ring = document.getElementById('score-ring');
+        const circ = 2 * Math.PI * 80;
+        ring.style.stroke = _origValues.scoreColor;
+        ring.style.strokeDashoffset = circ - (_origValues.scoreNum / 100) * circ;
+      }
+    }
+
+    /* ========================================
+       CARBON OFFSET MODE
+       ======================================== */
+    let offsetModeActive = false;
+    function toggleOffsetMode() {
+      if (!currentAuditData) return;
+      offsetModeActive = !offsetModeActive;
+      const btn = document.getElementById('btn-offset-mode');
+      const panel = document.getElementById('offset-panel');
+      if (!btn || !panel) return;
+
+      btn.classList.toggle('active-offset', offsetModeActive);
+      panel.classList.toggle('visible', offsetModeActive);
+
+      if (offsetModeActive) {
+        const co2 = calcCO2(currentAuditData.totalBytes);
+        const annualKg = (co2 * 10000 * 12) / 1000;
+        const trees = Math.max(1, Math.ceil(annualKg / 21));
+        const kwh = Math.ceil(annualKg / 0.4);
+        const cost = ((annualKg / 1000) * 15).toFixed(2);
+
+        animateValue(document.getElementById('offset-trees'), 0, trees, 1200, 0);
+        animateValue(document.getElementById('offset-kwh'), 0, kwh, 1400, 0);
+        document.getElementById('offset-cost').textContent = `$${cost}`;
+      }
+    }
+
+    async function getSuggestionsFromCarbnr() {
+      if (!currentAuditData) return;
+      
+      const btn = document.getElementById('fix-btn');
+      btn.disabled = true;
+      btn.innerHTML = 'Analyzing Site Architecture <span class="loading-dots"></span>';
+      
+      const container = document.getElementById('ai-recs-container');
+      const recsListEl = document.getElementById('ai-recs-list');
+      
+      recsListEl.innerHTML = '<div class="ai-rec-loading">Generating smart suggestions <span class="loading-dots"></span></div>';
+      container.style.display = 'block';
+
+      // 1. Fetch AI Recommendations from Gemini
+      const { perfScore, totalBytes, requestCount } = currentAuditData;
+      const recs = await getAIRecommendations(perfScore, totalBytes, requestCount);
+      
+      const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
+      const PRIORITY_ICON  = { high: '🔴', medium: '🟡', low: '🟢' };
+
+      if (recs && recs.length > 0) {
+        // Sort by priority: high → medium → low
+        const sorted = [...recs].sort((a, b) => {
+          const pa = PRIORITY_ORDER[a.severity?.toLowerCase()] ?? 3;
+          const pb = PRIORITY_ORDER[b.severity?.toLowerCase()] ?? 3;
+          return pa - pb;
+        });
+
+        recsListEl.innerHTML = '';
+        sorted.forEach(rec => {
+          const sev      = rec.severity?.toLowerCase() ?? 'low';
+          const sevClass = `sev-${sev}`;
+          const icon     = PRIORITY_ICON[sev] ?? '🌿';
+          
+          /* Calculate Human Equivalents */
+          const savingsGrams = parseFloat(rec.estimated_co2_saving) || 0;
+          const yearlyKg = (savingsGrams * 100000 * 12) / 1000;
+          
+          let humanEquivalent = "";
+          if (yearlyKg > 50) {
+             const trees = Math.max(1, Math.round(yearlyKg / 21));
+             humanEquivalent = `${trees.toLocaleString()} trees worth of carbon`;
+          } else if (yearlyKg > 10) {
+             const km = Math.max(1, Math.round(yearlyKg / 0.192));
+             humanEquivalent = `driving ${km.toLocaleString()} km`;
+          } else {
+             const phones = Math.max(1, Math.round(yearlyKg / 0.00822));
+             humanEquivalent = `charging ${phones.toLocaleString()} smartphones`;
+          }
+          const savesText = savingsGrams > 0 
+            ? `At 100k visits/month, fixing this saves the equivalent of ${humanEquivalent} per year`
+            : `Improves efficiency with minor footprint reduction`;
+
+          const cardHTML = `
+            <div class="ai-rec-card ${sevClass}">
+              <span class="ai-rec-icon">🌿</span>
+              <div class="ai-rec-info">
+                <div class="ai-rec-priority-row">
+                  <span class="ai-rec-title" style="margin-bottom:0;">${rec.title}</span>
+                  <span class="priority-badge ${sev}">${icon} ${sev}</span>
+                </div>
+                <p class="ai-rec-desc">${rec.description}</p>
+                <div class="ai-rec-fix"><strong>Fix:</strong> ${rec.fix}</div>
+                <div class="ai-rec-co2">🌱 ${savesText}</div>
+              </div>
+            </div>
+          `;
+          recsListEl.insertAdjacentHTML('beforeend', cardHTML);
+        });
+
+        // Populate print report recs
+        const prRecs = document.getElementById('pr-recs');
+        if (prRecs) {
+          prRecs.innerHTML = sorted.map(rec => {
+            const s = rec.severity?.toLowerCase() ?? 'low';
+            
+            // Recalculate for print version too
+            const savingsGrams = parseFloat(rec.estimated_co2_saving) || 0;
+            const yearlyKg = (savingsGrams * 100000 * 12) / 1000;
+            let humanEquivalent = "";
+            if (yearlyKg > 50) humanEquivalent = `${Math.max(1, Math.round(yearlyKg / 21)).toLocaleString()} trees worth of carbon`;
+            else if (yearlyKg > 10) humanEquivalent = `driving ${Math.max(1, Math.round(yearlyKg / 0.192)).toLocaleString()} km`;
+            else humanEquivalent = `charging ${Math.max(1, Math.round(yearlyKg / 0.00822)).toLocaleString()} smartphones`;
+            const savesText = savingsGrams > 0 ? `At 100k visits/month, fixing this saves the equivalent of ${humanEquivalent} per year` : 'Minor footprint reduction';
+
+            return `<div class="pr-rec-card ${s}">
+              <div class="pr-rec-title">${rec.title} <span class="pr-badge ${s}">${s}</span></div>
+              <div style="font-size:12px;color:#555;margin-top:4px">${rec.description}</div>
+              <div class="pr-rec-fix"><strong>Fix:</strong> ${rec.fix}</div>
+              <div class="pr-rec-co2">🌱 ${savesText}</div>
+            </div>`;
+          }).join('');
+        }
+
+        // Show download and generate buttons
+        document.getElementById('download-btn').style.display = 'inline-flex';
+        document.getElementById('gen-btn').style.display = 'inline-flex';
+
+        // Animate recs section in
+        const recsContainer = document.getElementById('ai-recs-container');
+        recsContainer.style.display = 'block';
+        setTimeout(() => {
+          recsContainer.classList.add('stage-visible');
+          triggerAiRecsStagger();
+        }, 50);
+      } else {
+        recsListEl.innerHTML = '<div class="ai-rec-loading">AI Recommendations currently unavailable.</div>';
+      }
+
+      // 2. Generate simulated improvements
+      const oldBytes = currentAuditData.totalBytes;
+      const oldReqs = currentAuditData.requestCount;
+      const oldPerf = currentAuditData.perfScore;
+
+      const newBytes = Math.max(30000, Math.floor(oldBytes * (1 - (Math.random() * 0.2 + 0.3))));
+      const newReqs = Math.max(1, Math.floor(oldReqs * (1 - (Math.random() * 0.2 + 0.2))));
+      const newPerf = Math.min(99, oldPerf + Math.floor(Math.random() * 10 + 15));
+
+      const oldSizeScore  = calcSizeScore(oldBytes);
+      const oldReqScore   = calcRequestScore(oldReqs);
+      const oldGreenScore = calcGreenScore(oldPerf, oldSizeScore, oldReqScore);
+      const oldCO2        = calcCO2(oldBytes);
+
+      const newSizeScore  = calcSizeScore(newBytes);
+      const newReqScore   = calcRequestScore(newReqs);
+      const newGreenScore = calcGreenScore(newPerf, newSizeScore, newReqScore);
+      const newCO2        = calcCO2(newBytes);
+      const newGrade      = getGrade(newGreenScore);
+      const newGradeColor = getGradeColor(newGrade);
+
+      // Store for comparison screen
+      simulatedData = { oldBytes, oldReqs, oldPerf, newBytes, newReqs, newPerf, oldGreenScore, newGreenScore, oldCO2, newCO2, newGrade, newGradeColor };
+
+      // Populate print report comparison
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('pr-cmp-before-score', oldGreenScore);
+      setTxt('pr-cmp-before-co2',   oldCO2.toFixed(2) + 'g');
+      setTxt('pr-cmp-before-size',  formatBytes(oldBytes));
+      setTxt('pr-cmp-before-req',   oldReqs);
+      setTxt('pr-cmp-after-score',  newGreenScore);
+      setTxt('pr-cmp-after-co2',    newCO2.toFixed(2) + 'g');
+      setTxt('pr-cmp-after-size',   formatBytes(newBytes));
+      setTxt('pr-cmp-after-req',    newReqs);
+
+      setTxt('mini-before-score', `${oldGreenScore} (${getGrade(oldGreenScore)})`);
+      setTxt('mini-before-co2', `${oldCO2.toFixed(2)}g`);
+      setTxt('mini-before-size', formatBytes(oldBytes));
+      setTxt('mini-before-req', oldReqs);
+      setTxt('mini-after-score', `${newGreenScore} (${newGrade})`);
+      setTxt('mini-after-co2', `${newCO2.toFixed(2)}g`);
+      setTxt('mini-after-size', formatBytes(newBytes));
+      setTxt('mini-after-req', newReqs);
+      document.getElementById('mini-compare').classList.add('visible', 'stage-visible');
+
+      // 3. Update efficiency bars on dashboard
+      const updateEff = (id, score) => {
+        const bar = document.getElementById(`eff-bar-${id}`);
+        const val = document.getElementById(`eff-val-${id}`);
+        if (!bar || !val) return;
+        bar.style.width = `${score}%`;
+        bar.style.background = getGradeColor(getGrade(score));
+        const currentVal = parseInt(val.textContent) || 0;
+        animateValue(val, currentVal, score, 1500, 0, '%');
+      };
+
+      updateEff('perf', newPerf);
+      updateEff('size', newSizeScore);
+      updateEff('req', newReqScore);
+
+      // 4. Update button to navigate to comparison
+      btn.innerHTML = '📊 View Optimization Impact';
+      btn.style.background = '#4CAF50';
+      btn.disabled = false;
+      btn.onclick = () => showComparisonView();
+    }
+
+    /* ========================================
+       SHOW COMPARISON VIEW
+       ======================================== */
+    function showComparisonView() {
+      if (!simulatedData) return;
+      const d = simulatedData;
+
+      switchScreen('comparison');
+
+      // Populate Before card
+      const sizeDispOld = d.oldBytes > 1024 * 1024 ? `${(d.oldBytes/(1024*1024)).toFixed(2)} MB` : `${(d.oldBytes/1024).toFixed(0)} KB`;
+      const oldGrade = getGrade(d.oldGreenScore);
+      const oldGradeColor = getGradeColor(oldGrade);
+
+      document.getElementById('cmp-before-score').textContent = d.oldGreenScore;
+      document.getElementById('cmp-before-grade').style.color = oldGradeColor;
+      document.getElementById('cmp-before-grade').textContent = oldGrade;
+      document.getElementById('cmp-before-co2').textContent = d.oldCO2.toFixed(2);
+      document.getElementById('cmp-before-size').textContent = sizeDispOld;
+      document.getElementById('cmp-before-req').textContent = d.oldReqs;
+
+      // Populate After card (start from old values -> animate)
+      document.getElementById('cmp-after-score').textContent = d.oldGreenScore;
+      document.getElementById('cmp-after-grade').style.color = oldGradeColor;
+      document.getElementById('cmp-after-grade').textContent = oldGrade;
+      document.getElementById('cmp-after-co2').textContent = d.oldCO2.toFixed(2);
+      document.getElementById('cmp-after-size').textContent = sizeDispOld;
+      document.getElementById('cmp-after-req').textContent = d.oldReqs;
+
+      // Animate After values
+      setTimeout(() => {
+        animateValue(document.getElementById('cmp-after-score'), d.oldGreenScore, d.newGreenScore, 1600, 0);
+        animateValue(document.getElementById('cmp-after-co2'), d.oldCO2, d.newCO2, 1600, 2);
+        animateValue(document.getElementById('cmp-after-req'), d.oldReqs, d.newReqs, 1600, 0);
+
+        const sizeDispNew = formatBytes(d.newBytes);
+        setTimeout(() => {
+          document.getElementById('cmp-after-size').innerHTML = `${sizeDispNew} <span style="color:var(--primary)">↓</span>`;
+        }, 600);
+
+        setTimeout(() => {
+          document.getElementById('cmp-after-grade').style.color = d.newGradeColor;
+          document.getElementById('cmp-after-grade').textContent = d.newGrade;
+        }, 1500);
+
+        // Populate summary deltas
+        const scoreDelta = d.newGreenScore - d.oldGreenScore;
+        const co2Delta   = d.oldCO2 > 0 ? ((d.oldCO2 - d.newCO2) / d.oldCO2 * 100).toFixed(0) : '0';
+        const sizeDelta  = d.oldBytes > 0 ? ((d.oldBytes - d.newBytes) / d.oldBytes * 100).toFixed(0) : '0';
+
+        document.getElementById('delta-score').textContent = `+${scoreDelta}`;
+        document.getElementById('delta-co2').textContent   = `-${co2Delta}%`;
+        document.getElementById('delta-size').textContent   = `-${sizeDelta}%`;
+      }, 400);
+    }
+
+    /* ========================================
+       EVENT LISTENERS
+       ======================================== */
+    auditBtn.addEventListener('click', runAudit);
+    urlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runAudit();
+    });
+    urlInput.addEventListener('input', clearError);
+    backBtn.addEventListener('click', goHome);
+    updateNav('landing');
+  </script>
+</body>
+</html>
