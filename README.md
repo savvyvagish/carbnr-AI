@@ -23,21 +23,6 @@ We wanted this to feel premium — like a native Apple application — not just 
 *   **Zero Bloat**: The core system is almost entirely a standalone, hyper-optimized UI layer. 
 *   **Tangent Free**: Rather than writing obscure metrics, we deliberately translated emissions into terms stakeholders actually care about (number of smartphones charged, cups of tea boiled, trees needed to offset).
 
-## 🚀 How to Run Locally
-
-Because we prioritized a lightning-fast, zero-friction delivery, there is no heavy `npm install` or massive build step required to view the UI.
-
-1. Clone this repository.
-2. Create a file named `env.js` in the root folder.
-3. Paste in your API Key like this:
-   ```javascript
-   window.ENV = {
-     GOOGLE_API_KEY: 'YOUR_API_KEY_HERE'
-   };
-   ```
-4. Double click `index.html` to open it right in Chrome/Edge/Safari. 
-
-*(Note: We didn't upload our `env.js` file for obvious security reasons, but the app has a fallback `env.example.js` showing you exactly what to do!)*
 
 ---
 
