@@ -1,7 +1,5 @@
 # 🌿 Carbnr AI
 
-Hey Judges! 👋 First off, thanks for taking the time to review our project. 
-
 This is **Carbnr AI** — a fast, highly-visual auditing tool designed to tackle a problem hiding in plain sight: **the environmental impact of the internet.**
 
 Most people don't realize that the internet accounts for roughly **~3.7% of global greenhouse gas emissions** (that's similar to the entire airline industry!). Every megabyte transferred requires servers, networks, and end-user devices to pull electricity. We wanted to build something that makes this abstract concept tangible, emotional, and actionable for developers and businesses.
