@@ -24,4 +24,4 @@ We wanted this to feel premium — like a native Apple application — not just 
 
 ---
 
-**Thank you for your time, and enjoy the audit!** Let's build a faster, greener web.
+**Thank you for your time, and enjoy the audit!** Let's build a faster, greener web
